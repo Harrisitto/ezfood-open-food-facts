@@ -1,0 +1,58 @@
+# Paises de la zona de Open Food Facts -> filas de public_recipes.all_regions (una region por pais).
+# build_clean.py solo importa productos con al menos un pais de esta lista (la misma que antes tenia
+# count_products.py en ZONES); load.py crea las regiones que falten (se buscan por name->>'en').
+# tag: etiqueta countries_tags de OFF. zone: solo informativo (informe). lat/lon/span: centro y extension en grados.
+regions:
+  # España
+  - {tag: "en:spain", zone: España, lat: 40.4, lon: -3.7, span: 8, name: {es: España, en: Spain, pt: Espanha, fr: Espagne, de: Spanien}}
+  # Latinoamerica
+  - {tag: "en:mexico", zone: Latinoamerica, lat: 23.6, lon: -102.5, span: 14, name: {es: México, en: Mexico, pt: México, fr: Mexique, de: Mexiko}}
+  - {tag: "en:argentina", zone: Latinoamerica, lat: -38.4, lon: -63.6, span: 16, name: {es: Argentina, en: Argentina, pt: Argentina, fr: Argentine, de: Argentinien}}
+  - {tag: "en:colombia", zone: Latinoamerica, lat: 4.6, lon: -74.3, span: 8, name: {es: Colombia, en: Colombia, pt: Colômbia, fr: Colombie, de: Kolumbien}}
+  - {tag: "en:chile", zone: Latinoamerica, lat: -35.7, lon: -71.5, span: 18, name: {es: Chile, en: Chile, pt: Chile, fr: Chili, de: Chile}}
+  - {tag: "en:peru", zone: Latinoamerica, lat: -9.2, lon: -75.0, span: 9, name: {es: Perú, en: Peru, pt: Peru, fr: Pérou, de: Peru}}
+  - {tag: "en:ecuador", zone: Latinoamerica, lat: -1.8, lon: -78.2, span: 4, name: {es: Ecuador, en: Ecuador, pt: Equador, fr: Équateur, de: Ecuador}}
+  - {tag: "en:uruguay", zone: Latinoamerica, lat: -32.5, lon: -55.8, span: 4, name: {es: Uruguay, en: Uruguay, pt: Uruguai, fr: Uruguay, de: Uruguay}}
+  - {tag: "en:bolivia", zone: Latinoamerica, lat: -16.3, lon: -63.6, span: 8, name: {es: Bolivia, en: Bolivia, pt: Bolívia, fr: Bolivie, de: Bolivien}}
+  - {tag: "en:paraguay", zone: Latinoamerica, lat: -23.4, lon: -58.4, span: 5, name: {es: Paraguay, en: Paraguay, pt: Paraguai, fr: Paraguay, de: Paraguay}}
+  - {tag: "en:venezuela", zone: Latinoamerica, lat: 6.4, lon: -66.6, span: 7, name: {es: Venezuela, en: Venezuela, pt: Venezuela, fr: Venezuela, de: Venezuela}}
+  - {tag: "en:costa-rica", zone: Latinoamerica, lat: 9.7, lon: -83.8, span: 2, name: {es: Costa Rica, en: Costa Rica, pt: Costa Rica, fr: Costa Rica, de: Costa Rica}}
+  - {tag: "en:panama", zone: Latinoamerica, lat: 8.5, lon: -80.8, span: 2, name: {es: Panamá, en: Panama, pt: Panamá, fr: Panama, de: Panama}}
+  - {tag: "en:dominican-republic", zone: Latinoamerica, lat: 18.7, lon: -70.2, span: 2, name: {es: República Dominicana, en: Dominican Republic, pt: República Dominicana, fr: République dominicaine, de: Dominikanische Republik}}
+  - {tag: "en:guatemala", zone: Latinoamerica, lat: 15.8, lon: -90.2, span: 2, name: {es: Guatemala, en: Guatemala, pt: Guatemala, fr: Guatemala, de: Guatemala}}
+  - {tag: "en:honduras", zone: Latinoamerica, lat: 15.2, lon: -86.2, span: 3, name: {es: Honduras, en: Honduras, pt: Honduras, fr: Honduras, de: Honduras}}
+  - {tag: "en:el-salvador", zone: Latinoamerica, lat: 13.8, lon: -88.9, span: 1.5, name: {es: El Salvador, en: El Salvador, pt: El Salvador, fr: Salvador, de: El Salvador}}
+  - {tag: "en:nicaragua", zone: Latinoamerica, lat: 12.9, lon: -85.2, span: 3, name: {es: Nicaragua, en: Nicaragua, pt: Nicarágua, fr: Nicaragua, de: Nicaragua}}
+  - {tag: "en:cuba", zone: Latinoamerica, lat: 21.5, lon: -77.8, span: 5, name: {es: Cuba, en: Cuba, pt: Cuba, fr: Cuba, de: Kuba}}
+  - {tag: "en:puerto-rico", zone: Latinoamerica, lat: 18.2, lon: -66.5, span: 1, name: {es: Puerto Rico, en: Puerto Rico, pt: Porto Rico, fr: Porto Rico, de: Puerto Rico}}
+  # Europa
+  - {tag: "en:france", zone: Europa, lat: 46.2, lon: 2.2, span: 8, name: {es: Francia, en: France, pt: França, fr: France, de: Frankreich}}
+  - {tag: "en:germany", zone: Europa, lat: 51.2, lon: 10.4, span: 7, name: {es: Alemania, en: Germany, pt: Alemanha, fr: Allemagne, de: Deutschland}}
+  - {tag: "en:italy", zone: Europa, lat: 41.9, lon: 12.6, span: 8, name: {es: Italia, en: Italy, pt: Itália, fr: Italie, de: Italien}}
+  - {tag: "en:portugal", zone: Europa, lat: 39.4, lon: -8.2, span: 4, name: {es: Portugal, en: Portugal, pt: Portugal, fr: Portugal, de: Portugal}}
+  - {tag: "en:united-kingdom", zone: Europa, lat: 54.0, lon: -2.0, span: 8, name: {es: Reino Unido, en: United Kingdom, pt: Reino Unido, fr: Royaume-Uni, de: Vereinigtes Königreich}}
+  - {tag: "en:ireland", zone: Europa, lat: 53.4, lon: -8.2, span: 3, name: {es: Irlanda, en: Ireland, pt: Irlanda, fr: Irlande, de: Irland}}
+  - {tag: "en:netherlands", zone: Europa, lat: 52.1, lon: 5.3, span: 3, name: {es: Países Bajos, en: Netherlands, pt: Países Baixos, fr: Pays-Bas, de: Niederlande}}
+  - {tag: "en:belgium", zone: Europa, lat: 50.5, lon: 4.5, span: 2, name: {es: Bélgica, en: Belgium, pt: Bélgica, fr: Belgique, de: Belgien}}
+  - {tag: "en:luxembourg", zone: Europa, lat: 49.8, lon: 6.1, span: 1, name: {es: Luxemburgo, en: Luxembourg, pt: Luxemburgo, fr: Luxembourg, de: Luxemburg}}
+  - {tag: "en:switzerland", zone: Europa, lat: 46.8, lon: 8.2, span: 2, name: {es: Suiza, en: Switzerland, pt: Suíça, fr: Suisse, de: Schweiz}}
+  - {tag: "en:austria", zone: Europa, lat: 47.5, lon: 14.6, span: 3, name: {es: Austria, en: Austria, pt: Áustria, fr: Autriche, de: Österreich}}
+  - {tag: "en:denmark", zone: Europa, lat: 56.3, lon: 9.5, span: 3, name: {es: Dinamarca, en: Denmark, pt: Dinamarca, fr: Danemark, de: Dänemark}}
+  - {tag: "en:sweden", zone: Europa, lat: 62.0, lon: 15.0, span: 10, name: {es: Suecia, en: Sweden, pt: Suécia, fr: Suède, de: Schweden}}
+  - {tag: "en:norway", zone: Europa, lat: 62.0, lon: 10.0, span: 10, name: {es: Noruega, en: Norway, pt: Noruega, fr: Norvège, de: Norwegen}}
+  - {tag: "en:finland", zone: Europa, lat: 64.0, lon: 26.0, span: 8, name: {es: Finlandia, en: Finland, pt: Finlândia, fr: Finlande, de: Finnland}}
+  - {tag: "en:poland", zone: Europa, lat: 52.1, lon: 19.4, span: 5, name: {es: Polonia, en: Poland, pt: Polónia, fr: Pologne, de: Polen}}
+  - {tag: "en:czech-republic", zone: Europa, lat: 49.8, lon: 15.5, span: 3, name: {es: Chequia, en: Czechia, pt: Chéquia, fr: Tchéquie, de: Tschechien}}
+  - {tag: "en:slovakia", zone: Europa, lat: 48.7, lon: 19.7, span: 2, name: {es: Eslovaquia, en: Slovakia, pt: Eslováquia, fr: Slovaquie, de: Slowakei}}
+  - {tag: "en:hungary", zone: Europa, lat: 47.2, lon: 19.5, span: 3, name: {es: Hungría, en: Hungary, pt: Hungria, fr: Hongrie, de: Ungarn}}
+  - {tag: "en:romania", zone: Europa, lat: 45.9, lon: 24.9, span: 4, name: {es: Rumanía, en: Romania, pt: Roménia, fr: Roumanie, de: Rumänien}}
+  - {tag: "en:bulgaria", zone: Europa, lat: 42.7, lon: 25.5, span: 3, name: {es: Bulgaria, en: Bulgaria, pt: Bulgária, fr: Bulgarie, de: Bulgarien}}
+  - {tag: "en:greece", zone: Europa, lat: 39.1, lon: 22.9, span: 4, name: {es: Grecia, en: Greece, pt: Grécia, fr: Grèce, de: Griechenland}}
+  - {tag: "en:croatia", zone: Europa, lat: 45.1, lon: 15.2, span: 3, name: {es: Croacia, en: Croatia, pt: Croácia, fr: Croatie, de: Kroatien}}
+  - {tag: "en:slovenia", zone: Europa, lat: 46.1, lon: 14.8, span: 1.5, name: {es: Eslovenia, en: Slovenia, pt: Eslovénia, fr: Slovénie, de: Slowenien}}
+  - {tag: "en:lithuania", zone: Europa, lat: 55.2, lon: 23.9, span: 2.5, name: {es: Lituania, en: Lithuania, pt: Lituânia, fr: Lituanie, de: Litauen}}
+  - {tag: "en:latvia", zone: Europa, lat: 56.9, lon: 24.6, span: 2.5, name: {es: Letonia, en: Latvia, pt: Letónia, fr: Lettonie, de: Lettland}}
+  - {tag: "en:estonia", zone: Europa, lat: 58.6, lon: 25.0, span: 2.5, name: {es: Estonia, en: Estonia, pt: Estónia, fr: Estonie, de: Estland}}
+  - {tag: "en:iceland", zone: Europa, lat: 64.9, lon: -18.6, span: 5, name: {es: Islandia, en: Iceland, pt: Islândia, fr: Islande, de: Island}}
+  - {tag: "en:malta", zone: Europa, lat: 35.9, lon: 14.4, span: 0.5, name: {es: Malta, en: Malta, pt: Malta, fr: Malte, de: Malta}}
+  - {tag: "en:cyprus", zone: Europa, lat: 35.1, lon: 33.4, span: 1.5, name: {es: Chipre, en: Cyprus, pt: Chipre, fr: Chypre, de: Zypern}}

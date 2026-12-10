@@ -1,0 +1,1986 @@
+# Supermercados: clave normalizada -> nombre que se guarda en all_markets.
+# Propuesta generada por build_clean.py: REVISAR. name = nombre visible; aliases = otras claves normalizadas
+# (minusculas, sin tildes, sin .com/.fr, sin espacios ni signos) que son lo mismo;
+# products = numero de productos al generarla (informativo, no se lee).
+# Para fusionar dos entradas, mueve la clave de una a aliases de la otra y borra su entrada.
+markets:
+  carrefour:
+    name: Carrefour
+    aliases:
+    - carefour
+    - carefourcity
+    - carefourmarket
+    - carrefourbio
+    - carrefourcity
+    - carrefourcontact
+    - carrefourexpress
+    - carrefourmarket
+    products: 34135
+  lidl:
+    name: Lidl
+    aliases: []
+    products: 18824
+  auchan:
+    name: Auchan
+    aliases: []
+    products: 16863
+  magasinsu:
+    name: Magasins U
+    aliases: []
+    products: 16849
+  migros:
+    name: Migros
+    aliases: []
+    products: 13037
+  delhaize:
+    name: Delhaize
+    aliases: []
+    products: 12332
+  rewe:
+    name: Rewe
+    aliases: []
+    products: 12033
+  leclerc:
+    name: Leclerc
+    aliases: []
+    products: 10038
+  jumbo:
+    name: Jumbo
+    aliases: []
+    products: 9463
+  aldi:
+    name: Aldi
+    aliases: []
+    products: 9186
+  mercadona:
+    name: Mercadona
+    aliases: []
+    products: 9123
+  tesco:
+    name: Tesco
+    aliases: []
+    products: 9066
+  casino:
+    name: Casino
+    aliases: []
+    products: 7269
+  spar:
+    name: Spar
+    aliases: []
+    products: 7261
+  coop:
+    name: Coop
+    aliases: []
+    products: 6467
+  monoprix:
+    name: Monoprix
+    aliases: []
+    products: 5917
+  ah:
+    name: Ah
+    aliases: []
+    products: 5911
+  cora:
+    name: Cora
+    aliases: []
+    products: 5883
+  intermarche:
+    name: Intermarché
+    aliases: []
+    products: 5572
+  edeka:
+    name: Edeka
+    aliases: []
+    products: 5547
+  leaderprice:
+    name: Leader Price
+    aliases: []
+    products: 5396
+  asda:
+    name: Asda
+    aliases: []
+    products: 5035
+  kaufland:
+    name: Kaufland
+    aliases: []
+    products: 4623
+  albertheijn:
+    name: Albert Heijn
+    aliases: []
+    products: 4475
+  netto:
+    name: Netto
+    aliases: []
+    products: 4357
+  colruyt:
+    name: Colruyt
+    aliases: []
+    products: 4245
+  franprix:
+    name: Franprix
+    aliases: []
+    products: 4128
+  meny:
+    name: Meny
+    aliases: []
+    products: 4118
+  waitrose:
+    name: Waitrose
+    aliases: []
+    products: 3979
+  picard:
+    name: Picard
+    aliases: []
+    products: 3610
+  superu:
+    name: Super U
+    aliases: []
+    products: 3520
+  walmart:
+    name: Walmart
+    aliases: []
+    products: 3464
+  intermarchefrance:
+    name: INTERMARCHE FRANCE
+    aliases: []
+    products: 3076
+  eurospin:
+    name: Eurospin
+    aliases: []
+    products: 2848
+  conad:
+    name: Conad
+    aliases: []
+    products: 2451
+  esselunga:
+    name: Esselunga
+    aliases: []
+    products: 2423
+  elcorteingles:
+    name: El Corte Ingles
+    aliases: []
+    products: 2390
+  thiriet:
+    name: Thiriet
+    aliases: []
+    products: 2374
+  consum:
+    name: Consum
+    aliases: []
+    products: 2296
+  lavieclaire:
+    name: La Vie Claire
+    aliases: []
+    products: 2286
+  alnatura:
+    name: Alnatura
+    aliases: []
+    products: 2270
+  biocoop:
+    name: Biocoop
+    aliases: []
+    products: 2185
+  aldisud:
+    name: Aldi Süd
+    aliases: []
+    products: 2179
+  penny:
+    name: Penny
+    aliases: []
+    products: 2135
+  eroski:
+    name: Eroski
+    aliases: []
+    products: 2110
+  unes:
+    name: Unes
+    aliases: []
+    products: 1960
+  dm:
+    name: Dm
+    aliases: []
+    products: 1858
+  continente:
+    name: Continente
+    aliases: []
+    products: 1728
+  morrisons:
+    name: Morrisons
+    aliases: []
+    products: 1687
+  dia:
+    name: Dia
+    aliases: []
+    products: 1664
+  rema1000:
+    name: REMA 1000
+    aliases: []
+    products: 1649
+  soriana:
+    name: Soriana
+    aliases: []
+    products: 1610
+  dpiu:
+    name: Dpiu
+    aliases: []
+    products: 1558
+  biedronka:
+    name: Biedronka
+    aliases: []
+    products: 1508
+  pingodoce:
+    name: Pingo Doce
+    aliases: []
+    products: 1508
+  aldinord:
+    name: Aldi Nord
+    aliases: []
+    products: 1508
+  md:
+    name: Md
+    aliases: []
+    products: 1493
+  woolworths:
+    name: Woolworths
+    aliases: []
+    products: 1464
+  billa:
+    name: Billa
+    aliases: []
+    products: 1463
+  denner:
+    name: Denner
+    aliases: []
+    products: 1444
+  todis:
+    name: Todis
+    aliases: []
+    products: 1442
+  sainsburys:
+    name: Sainsbury's
+    aliases: []
+    products: 1441
+  pennymarket:
+    name: Penny Market
+    aliases: []
+    products: 1429
+  michussupermercados:
+    name: Michus Supermercados
+    aliases: []
+    products: 1426
+  marksspencer:
+    name: Marks Spencer
+    aliases: []
+    products: 1361
+  dunnesstores:
+    name: Dunnes Stores
+    aliases: []
+    products: 1352
+  bonpreu:
+    name: Bonpreu
+    aliases: []
+    products: 1333
+  bodegaaurrera:
+    name: Bodega Aurrera
+    aliases: []
+    products: 1253
+  ekoplaza:
+    name: Ekoplaza
+    aliases: []
+    products: 1155
+  willys:
+    name: Willy:s
+    aliases: []
+    products: 1151
+  nettomd:
+    name: Netto MD
+    aliases: []
+    products: 1151
+  hema:
+    name: Hema
+    aliases: []
+    products: 1140
+  eleclerc:
+    name: E.Leclerc
+    aliases: []
+    products: 1140
+  bennet:
+    name: Bennet
+    aliases: []
+    products: 1137
+  samsclub:
+    name: Sams Club
+    aliases: []
+    products: 1134
+  metro:
+    name: Metro
+    aliases: []
+    products: 1102
+  iper:
+    name: Iper
+    aliases: []
+    products: 1063
+  hofer:
+    name: Hofer
+    aliases: []
+    products: 1044
+  noz:
+    name: Noz
+    aliases: []
+    products: 1026
+  globus:
+    name: Globus
+    aliases: []
+    products: 1020
+  coopextra:
+    name: Coop Extra
+    aliases: []
+    products: 992
+  coles:
+    name: Coles
+    aliases: []
+    products: 980
+  alcampo:
+    name: Alcampo
+    aliases: []
+    products: 963
+  crai:
+    name: Crai
+    aliases: []
+    products: 955
+  nettomarkendiscount:
+    name: Netto Marken-Discount
+    aliases: []
+    products: 933
+  dico:
+    name: Dico
+    aliases: []
+    products: 915
+  norma:
+    name: Norma
+    aliases: []
+    products: 876
+  arddiscount:
+    name: Ard Discount
+    aliases: []
+    products: 843
+  oxxo:
+    name: Oxxo
+    aliases: []
+    products: 790
+  toupargel:
+    name: Toupargel
+    aliases: []
+    products: 779
+  lacomer:
+    name: La Comer
+    aliases: []
+    products: 776
+  hacendado:
+    name: Hacendado
+    aliases: []
+    products: 775
+  grandfrais:
+    name: Grand Frais
+    aliases: []
+    products: 763
+  costco:
+    name: Costco
+    aliases: []
+    products: 707
+  kiwi:
+    name: Kiwi
+    aliases: []
+    products: 627
+  ahorramas:
+    name: Ahorramás
+    aliases: []
+    products: 589
+  biocoopcaluire:
+    name: Biocoop Caluire
+    aliases: []
+    products: 582
+  sigma:
+    name: Sigma
+    aliases: []
+    products: 581
+  farmacorp:
+    name: Farmacorp
+    aliases: []
+    products: 571
+  exito:
+    name: Éxito
+    aliases: []
+    products: 558
+  proxi:
+    name: Proxi
+    aliases: []
+    products: 556
+  8ahuit:
+    name: 8 à Huit
+    aliases: []
+    products: 553
+  hipermaxi:
+    name: Hipermaxi
+    aliases: []
+    products: 544
+  naturalia:
+    name: Naturalia
+    aliases: []
+    products: 531
+  tegut:
+    name: Tegut
+    aliases: []
+    products: 526
+  hit:
+    name: HIT
+    aliases: []
+    products: 524
+  carulla:
+    name: Carulla
+    aliases: []
+    products: 519
+  sky:
+    name: Sky
+    aliases: []
+    products: 510
+  despar:
+    name: Despar
+    aliases: []
+    products: 480
+  amarket:
+    name: Amarket
+    aliases: []
+    products: 477
+  match:
+    name: Match
+    aliases: []
+    products: 452
+  marktkauf:
+    name: Marktkauf
+    aliases: []
+    products: 445
+  mercadosoriana:
+    name: Mercado Soriana
+    aliases: []
+    products: 439
+  ikea:
+    name: IKEA
+    aliases: []
+    products: 437
+  amazon:
+    name: Amazon
+    aliases: []
+    products: 433
+  hyperu:
+    name: Hyper U
+    aliases: []
+    products: 431
+  tigros:
+    name: Tigros
+    aliases: []
+    products: 429
+  rossmann:
+    name: Rossmann
+    aliases: []
+    products: 425
+  bonarea:
+    name: Bonarea
+    aliases: []
+    products: 423
+  albert:
+    name: Albert
+    aliases: []
+    products: 415
+  bio14:
+    name: Bio14
+    aliases: []
+    products: 389
+  uexpress:
+    name: U Express
+    aliases: []
+    products: 388
+  simplymarket:
+    name: Simply Market
+    aliases: []
+    products: 387
+  ica:
+    name: ICA
+    aliases: []
+    products: 383
+  icasupermarket:
+    name: ICA Supermarket
+    aliases: []
+    products: 377
+  rohlikcz:
+    name: Rohlik.Cz
+    aliases: []
+    products: 373
+  geantcasino:
+    name: Géant Casino
+    aliases: []
+    products: 369
+  supervalu:
+    name: SuperValu
+    aliases: []
+    products: 366
+  lelefan:
+    name: L'Éléfàn
+    aliases: []
+    products: 363
+  hipercor:
+    name: Hipercor
+    aliases: []
+    products: 360
+  u:
+    name: U
+    aliases: []
+    products: 359
+  greenweez:
+    name: Greenweez
+    aliases: []
+    products: 357
+  prix:
+    name: Prix
+    aliases: []
+    products: 349
+  geant:
+    name: Géant
+    aliases: []
+    products: 345
+  ocado:
+    name: Ocado
+    aliases: []
+    products: 336
+  ksupermarket:
+    name: K-Supermarket
+    aliases: []
+    products: 298
+  picnic:
+    name: Picnic
+    aliases: []
+    products: 296
+  magasinsbio:
+    name: Magasins Bio
+    aliases: []
+    products: 294
+  chedraui:
+    name: Chedraui
+    aliases: []
+    products: 275
+  banquealimentaire:
+    name: Banque alimentaire
+    aliases: []
+    products: 274
+  real:
+    name: Real
+    aliases: []
+    products: 271
+  decathlon:
+    name: Décathlon
+    aliases: []
+    products: 268
+  ilgigante:
+    name: Il Gigante
+    aliases: []
+    products: 267
+  action:
+    name: Action
+    aliases: []
+    products: 263
+  citygross:
+    name: City Gross
+    aliases: []
+    products: 263
+  gmsetmagasinsspecialises:
+    name: GMS et magasins spécialisés
+    aliases: []
+    products: 259
+  les400coop:
+    name: Les 400 Coop
+    aliases: []
+    products: 258
+  labelleiloise:
+    name: La Belle Iloise
+    aliases: []
+    products: 255
+  msfood:
+    name: M&S Food
+    aliases: []
+    products: 250
+  prisma:
+    name: Prisma
+    aliases: []
+    products: 248
+  migross:
+    name: Migross
+    aliases: []
+    products: 246
+  deco:
+    name: Deco
+    aliases: []
+    products: 245
+  iperal:
+    name: Iperal
+    aliases: []
+    products: 237
+  hemkop:
+    name: Hemköp
+    aliases: []
+    products: 236
+  plus:
+    name: Plus
+    aliases: []
+    products: 235
+  interspar:
+    name: Interspar
+    aliases: []
+    products: 230
+  famila:
+    name: Famila
+    aliases: []
+    products: 227
+  ins:
+    name: In S
+    aliases: []
+    products: 217
+  zabka:
+    name: Żabka
+    aliases: []
+    products: 215
+  makro:
+    name: Makro
+    aliases: []
+    products: 214
+  cityclub:
+    name: City Club
+    aliases: []
+    products: 207
+  fidalga:
+    name: Fidalga
+    aliases: []
+    products: 206
+  bioladen:
+    name: Bioladen
+    aliases: []
+    products: 201
+  olimpica:
+    name: Olímpica
+    aliases: []
+    products: 198
+  france:
+    name: France
+    aliases: []
+    products: 198
+  minipreco:
+    name: Minipreço
+    aliases: []
+    products: 197
+  iceland:
+    name: Iceland
+    aliases: []
+    products: 194
+  kmarket:
+    name: K-market
+    aliases: []
+    products: 191
+  kkaupat:
+    name: K-kaupat
+    aliases: []
+    products: 188
+  icnorte:
+    name: IC Norte
+    aliases: []
+    products: 186
+  natureo:
+    name: Naturéo
+    aliases: []
+    products: 185
+  megaimage:
+    name: Mega Image
+    aliases: []
+    products: 185
+  tangfreres:
+    name: Tang Frères
+    aliases: []
+    products: 183
+  rimi:
+    name: Rimi
+    aliases: []
+    products: 180
+  coopobs:
+    name: Coop Obs
+    aliases: []
+    products: 175
+  eurospar:
+    name: Eurospar
+    aliases: []
+    products: 172
+  boutiquesbelledonne:
+    name: Boutiques Belledonne
+    aliases: []
+    products: 169
+  heb:
+    name: H E B
+    aliases: []
+    products: 162
+  caprabo:
+    name: Caprabo
+    aliases: []
+    products: 159
+  smarket:
+    name: S-market
+    aliases: []
+    products: 157
+  coal:
+    name: Coal
+    aliases: []
+    products: 154
+  boucheriesandre:
+    name: Boucheries André
+    aliases: []
+    products: 153
+  dino:
+    name: Dino
+    aliases: []
+    products: 152
+  satoriz:
+    name: Satoriz
+    aliases: []
+    products: 151
+  supersol:
+    name: SuperSol
+    aliases: []
+    products: 150
+  dennree:
+    name: Dennree
+    aliases: []
+    products: 149
+  piccolo:
+    name: Piccolo
+    aliases: []
+    products: 149
+  denns:
+    name: Denns
+    aliases: []
+    products: 148
+  superama:
+    name: Superama
+    aliases: []
+    products: 142
+  coopkonsum:
+    name: Coop Konsum
+    aliases: []
+    products: 141
+  biocbon:
+    name: Bio C Bon
+    aliases: []
+    products: 140
+  dirk:
+    name: Dirk
+    aliases: []
+    products: 139
+  maxiicastormarknad:
+    name: Maxi ICA Stormarknad
+    aliases: []
+    products: 138
+  mcdonalds:
+    name: McDonald's
+    aliases: []
+    products: 138
+  g20:
+    name: G20
+    aliases: []
+    products: 137
+  maxima:
+    name: Maxima
+    aliases: []
+    products: 137
+  kcitymarket:
+    name: K-Citymarket
+    aliases: []
+    products: 135
+  idstock:
+    name: iD Stock
+    aliases: []
+    products: 134
+  eauvive:
+    name: Eau Vive
+    aliases: []
+    products: 129
+  parisstore:
+    name: Paris Store
+    aliases: []
+    products: 126
+  muller:
+    name: Müller
+    aliases: []
+    products: 122
+  leauvive:
+    name: L'Eau Vive
+    aliases: []
+    products: 117
+  condis:
+    name: Condis
+    aliases: []
+    products: 117
+  mercator:
+    name: Mercator
+    aliases: []
+    products: 117
+  web:
+    name: Web
+    aliases: []
+    products: 116
+  abarrotes:
+    name: Abarrotes
+    aliases: []
+    products: 115
+  internet:
+    name: Internet
+    aliases: []
+    products: 112
+  boutiqueslaperledesdieux:
+    name: Boutiques La Perle des Dieux
+    aliases: []
+    products: 109
+  lacomercial:
+    name: La Comercial
+    aliases: []
+    products: 108
+  manor:
+    name: Manor
+    aliases: []
+    products: 107
+  biomonde:
+    name: Biomonde
+    aliases: []
+    products: 107
+  airedautoroute:
+    name: Aire d'autoroute
+    aliases: []
+    products: 105
+  bi1:
+    name: Bi1
+    aliases: []
+    products: 104
+  lagrandeepiceriedeparis:
+    name: La Grande Épicerie de Paris
+    aliases: []
+    products: 102
+  liquorland:
+    name: Liquorland
+    aliases: []
+    products: 101
+  safeway:
+    name: Safeway
+    aliases: []
+    products: 99
+  ftex:
+    name: Føtex
+    aliases: []
+    products: 99
+  trekpleister:
+    name: Trekpleister
+    aliases: []
+    products: 98
+  dennsbiomarkt:
+    name: Denns Biomarkt
+    aliases: []
+    products: 98
+  officeworks:
+    name: Officeworks
+    aliases: []
+    products: 96
+  bioplanet:
+    name: Bio-Planet
+    aliases: []
+    products: 94
+  botanic:
+    name: Botanic
+    aliases: []
+    products: 93
+  esclat:
+    name: Esclat
+    aliases: []
+    products: 92
+  d1:
+    name: D1
+    aliases: []
+    products: 92
+  traderjoes:
+    name: Trader Joe's
+    aliases: []
+    products: 91
+  combi:
+    name: Combi
+    aliases: []
+    products: 89
+  lupa:
+    name: Lupa
+    aliases: []
+    products: 89
+  pilexpress:
+    name: Pil Express
+    aliases: []
+    products: 88
+  bodegaspil:
+    name: Bodegas Pil
+    aliases: []
+    products: 88
+  systemeu:
+    name: Système U
+    aliases: []
+    products: 87
+  simply:
+    name: Simply
+    aliases: []
+    products: 87
+  supermercadosgigante:
+    name: Supermercados Gigante
+    aliases: []
+    products: 85
+  coto:
+    name: Coto
+    aliases: []
+    products: 84
+  hoogvliet:
+    name: Hoogvliet
+    aliases: []
+    products: 84
+  mymuesli:
+    name: Mymuesli
+    aliases: []
+    products: 83
+  goasia:
+    name: Go Asia
+    aliases: []
+    products: 83
+  irmadk:
+    name: Irma.dk
+    aliases: []
+    products: 82
+  kazidomi:
+    name: Kazidomi.com
+    aliases: []
+    products: 82
+  toutesenseignesgms:
+    name: Toutes enseignes GMS
+    aliases: []
+    products: 82
+  bio:
+    name: Bio
+    aliases: []
+    products: 81
+  naturasi:
+    name: NaturaSì
+    aliases: []
+    products: 80
+  harrods:
+    name: Harrods
+    aliases: []
+    products: 80
+  coviran:
+    name: Coviran
+    aliases: []
+    products: 78
+  wittespezialitaten:
+    name: Witte Spezialitaten
+    aliases: []
+    products: 78
+  sklavenitis:
+    name: Sklavenitis
+    aliases: []
+    products: 78
+  gadis:
+    name: Gadis
+    aliases: []
+    products: 77
+  pharmacie:
+    name: Pharmacie
+    aliases: []
+    products: 77
+  magasinu:
+    name: Magasin U
+    aliases: []
+    products: 77
+  veritas:
+    name: Veritas
+    aliases: []
+    products: 76
+  kruidvat:
+    name: Kruidvat
+    aliases: []
+    products: 75
+  familia:
+    name: Familia
+    aliases: []
+    products: 73
+  insmercato:
+    name: In S Mercato
+    aliases: []
+    products: 73
+  centra:
+    name: Centra
+    aliases: []
+    products: 73
+  holdbart:
+    name: Holdbart
+    aliases: []
+    products: 72
+  7eleven:
+    name: 7 Eleven
+    aliases: []
+    products: 70
+  pam:
+    name: Pam
+    aliases: []
+    products: 69
+  coccinelle:
+    name: Coccinelle
+    aliases: []
+    products: 69
+  venado:
+    name: Venado
+    aliases: []
+    products: 68
+  supermarcheasie:
+    name: Supermarché Asie
+    aliases: []
+    products: 68
+  markant:
+    name: Markant
+    aliases: []
+    products: 67
+  disco:
+    name: Disco
+    aliases: []
+    products: 67
+  sobio:
+    name: So Bio
+    aliases: []
+    products: 66
+  fsa:
+    name: FSA
+    aliases: []
+    products: 66
+  gigaboks:
+    name: Gigaboks
+    aliases: []
+    products: 65
+  promocash:
+    name: Promocash
+    aliases: []
+    products: 65
+  ecocentro:
+    name: Ecocentro
+    aliases: []
+    products: 65
+  kroger:
+    name: Kroger
+    aliases: []
+    products: 65
+  artisansdumonde:
+    name: Artisans du Monde
+    aliases: []
+    products: 65
+  nahkauf:
+    name: Nahkauf
+    aliases: []
+    products: 63
+  lafourche:
+    name: Lafourche.Fr
+    aliases: []
+    products: 63
+  billaplus:
+    name: Billa Plus
+    aliases: []
+    products: 63
+  epicerie:
+    name: Epicerie
+    aliases: []
+    products: 63
+  lider:
+    name: Lider
+    aliases: []
+    products: 63
+  laanonima:
+    name: La Anonima
+    aliases: []
+    products: 63
+  ketal:
+    name: Ketal
+    aliases: []
+    products: 63
+  europris:
+    name: Europris
+    aliases: []
+    products: 63
+  gms:
+    name: GMS
+    aliases: []
+    products: 63
+  maxi:
+    name: Maxi
+    aliases: []
+    products: 63
+  bm:
+    name: BM
+    aliases: []
+    products: 62
+  kmart:
+    name: Kmart
+    aliases: []
+    products: 62
+  lalouve:
+    name: La Louve
+    aliases: []
+    products: 62
+  apriba:
+    name: Apriba
+    aliases: []
+    products: 61
+  coop5pour100:
+    name: Coop 5 pour 100
+    aliases: []
+    products: 61
+  fortnummason:
+    name: Fortnum & Mason
+    aliases: []
+    products: 61
+  tamda:
+    name: Tamda
+    aliases: []
+    products: 59
+  supercorexpress:
+    name: Supercor Express
+    aliases: []
+    products: 59
+  cactus:
+    name: Cactus
+    aliases: []
+    products: 59
+  froiz:
+    name: Froiz
+    aliases: []
+    products: 58
+  galeria:
+    name: Galeria
+    aliases: []
+    products: 58
+  alimerka:
+    name: Alimerka
+    aliases: []
+    products: 57
+  dmdrogeriemarkt:
+    name: Dm-drogerie markt
+    aliases: []
+    products: 56
+  delizia:
+    name: Delizia
+    aliases: []
+    products: 56
+  flow:
+    name: Flow
+    aliases: []
+    products: 56
+  konsum:
+    name: Konsum
+    aliases: []
+    products: 55
+  supermarche:
+    name: Supermarché
+    aliases: []
+    products: 55
+  stokrotka:
+    name: Stokrotka
+    aliases: []
+    products: 55
+  vomar:
+    name: Vomar
+    aliases: []
+    products: 54
+  ms:
+    name: M&S
+    aliases: []
+    products: 53
+  mpreis:
+    name: MPreis
+    aliases: []
+    products: 53
+  citymarket:
+    name: City Market
+    aliases: []
+    products: 53
+  supercoop:
+    name: Supercoop
+    aliases: []
+    products: 52
+  grandesetmoyennessurfaces:
+    name: Grandes et moyennes surfaces
+    aliases: []
+    products: 52
+  supermercado:
+    name: Supermercado
+    aliases: []
+    products: 52
+  lpg:
+    name: Lpg
+    aliases: []
+    products: 52
+  armeedeterre:
+    name: Armée de Terre
+    aliases: []
+    products: 52
+  uenseigne:
+    name: U enseigne
+    aliases: []
+    products: 51
+  celeiro:
+    name: Celeiro
+    aliases: []
+    products: 51
+  tmarket:
+    name: Tmarket
+    aliases: []
+    products: 51
+  elceibo:
+    name: El Ceibo
+    aliases: []
+    products: 51
+  karls:
+    name: Karls
+    aliases: []
+    products: 51
+  rcir:
+    name: RCIR
+    aliases: []
+    products: 51
+  leclercdrive:
+    name: Leclerc Drive
+    aliases: []
+    products: 50
+  vival:
+    name: Vival
+    aliases: []
+    products: 50
+  bunnpris:
+    name: Bunnpris
+    aliases: []
+    products: 50
+  lewiatan:
+    name: Lewiatan
+    aliases: []
+    products: 49
+  lasirena:
+    name: La Sirena
+    aliases: []
+    products: 49
+  rewecenter:
+    name: rewe Center
+    aliases: []
+    products: 49
+  ribasmith:
+    name: Riba Smith
+    aliases: []
+    products: 49
+  coopprix:
+    name: Coop Prix
+    aliases: []
+    products: 48
+  chronodrive:
+    name: Chronodrive
+    aliases: []
+    products: 47
+  dekamarkt:
+    name: Dekamarkt
+    aliases: []
+    products: 47
+  secourspopulaire:
+    name: Secours Populaire
+    aliases: []
+    products: 47
+  score:
+    name: Score
+    aliases: []
+    products: 47
+  hypermarche:
+    name: Hypermarché
+    aliases: []
+    products: 46
+  bigw:
+    name: Big-W
+    aliases: []
+    products: 46
+  dollarama:
+    name: Dollarama
+    aliases: []
+    products: 45
+  bringmeister:
+    name: Bringmeister
+    aliases: []
+    products: 45
+  sams:
+    name: Sam S
+    aliases: []
+    products: 45
+  farmaciaschavez:
+    name: Farmacias Chávez
+    aliases: []
+    products: 43
+  merkur:
+    name: Merkur
+    aliases: []
+    products: 43
+  normal:
+    name: Normal
+    aliases: []
+    products: 43
+  circlek:
+    name: Circle K
+    aliases: []
+    products: 43
+  marksandspencer:
+    name: Marks and Spencer
+    aliases: []
+    products: 43
+  ipercoop:
+    name: Ipercoop
+    aliases: []
+    products: 43
+  hollandbarrett:
+    name: Holland & Barrett
+    aliases: []
+    products: 43
+  realgmbh:
+    name: Real Gmbh
+    aliases: []
+    products: 42
+  elitebrands:
+    name: Elite Brands
+    aliases: []
+    products: 42
+  gourmica:
+    name: Gourmica
+    aliases: []
+    products: 42
+  vmarkt:
+    name: V-Markt
+    aliases: []
+    products: 41
+  realcanadiansuperstore:
+    name: Real Canadian Superstore
+    aliases: []
+    products: 40
+  rewestenten:
+    name: REWE Stenten
+    aliases: []
+    products: 40
+  spoem:
+    name: Społem
+    aliases: []
+    products: 40
+  commejaime:
+    name: Comme j'aime
+    aliases: []
+    products: 40
+  flink:
+    name: Flink
+    aliases: []
+    products: 40
+  xtra:
+    name: X:-tra
+    aliases: []
+    products: 40
+  booths:
+    name: Booths
+    aliases: []
+    products: 40
+  mundicash:
+    name: Mundi Cash
+    aliases: []
+    products: 39
+  dealz:
+    name: Dealz
+    aliases: []
+    products: 39
+  lescomptoirsdelabio:
+    name: Lescomptoirsdelabio
+    aliases: []
+    products: 39
+  opencor:
+    name: OpenCor
+    aliases: []
+    products: 39
+  meijer:
+    name: Meijer
+    aliases: []
+    products: 39
+  puroshop:
+    name: Puro shop
+    aliases: []
+    products: 38
+  coccimarket:
+    name: CocciMarket
+    aliases: []
+    products: 38
+  chlorophylle:
+    name: Chlorophylle
+    aliases: []
+    products: 38
+  walmartmexico:
+    name: Wal Mart Mexico
+    aliases: []
+    products: 38
+  konzum:
+    name: Konzum
+    aliases: []
+    products: 37
+  magasinbio:
+    name: Magasin Bio
+    aliases: []
+    products: 37
+  wholefoods:
+    name: Whole Foods
+    aliases: []
+    products: 37
+  chedraoui:
+    name: Chedraoui
+    aliases: []
+    products: 37
+  reseauxspecialises:
+    name: Réseaux spécialisés
+    aliases: []
+    products: 37
+  mangosupermarked:
+    name: Mango Supermarked
+    aliases: []
+    products: 37
+  mila:
+    name: Mila
+    aliases: []
+    products: 36
+  sstrenegrene:
+    name: Søstrene Grene
+    aliases: []
+    products: 36
+  gammvert:
+    name: Gamm Vert
+    aliases: []
+    products: 36
+  marche:
+    name: Marché
+    aliases: []
+    products: 35
+  profi:
+    name: Profi
+    aliases: []
+    products: 35
+  poli:
+    name: Poli
+    aliases: []
+    products: 34
+  premier:
+    name: Premier
+    aliases: []
+    products: 34
+  capmarkt:
+    name: CAP-Markt
+    aliases: []
+    products: 34
+  frendo:
+    name: Frendo
+    aliases: []
+    products: 33
+  myprotein:
+    name: Myprotein
+    aliases: []
+    products: 33
+  scandinavianpark:
+    name: Scandinavian Park
+    aliases: []
+    products: 33
+  okay:
+    name: Okay
+    aliases: []
+    products: 33
+  bilka:
+    name: Bilka
+    aliases: []
+    products: 33
+  utile:
+    name: Utile
+    aliases: []
+    products: 33
+  laruchedalesia:
+    name: La ruche d'Alésia
+    aliases: []
+    products: 32
+  supermarket:
+    name: Supermarket
+    aliases: []
+    products: 32
+  polskachata:
+    name: Polska Chata
+    aliases: []
+    products: 32
+  koland:
+    name: Økoland
+    aliases: []
+    products: 32
+  casaametller:
+    name: Casa Ametller
+    aliases: []
+    products: 32
+  masymas:
+    name: Masymas
+    aliases: []
+    products: 32
+  biopanaderia:
+    name: Biopanaderia Com
+    aliases: []
+    products: 32
+  dunosusa:
+    name: Dunosusa
+    aliases: []
+    products: 32
+  monop:
+    name: Monop
+    aliases: []
+    products: 32
+  biocompany:
+    name: Bio Company
+    aliases: []
+    products: 32
+  lemarchedescorbeaux:
+    name: Le Marché des Corbeaux
+    aliases: []
+    products: 32
+  sitismarket:
+    name: Sitis Market
+    aliases: []
+    products: 31
+  homebargains:
+    name: Home Bargains
+    aliases: []
+    products: 31
+  lats:
+    name: LaTS
+    aliases: []
+    products: 31
+  omiefrtrouveromie:
+    name: Https://Www.Omie.Fr/Trouver Omie
+    aliases: []
+    products: 31
+  odin:
+    name: Odin
+    aliases: []
+    products: 31
+  emapa:
+    name: Emapa
+    aliases: []
+    products: 31
+  colryut:
+    name: Colryut
+    aliases: []
+    products: 31
+  herbolarionavarro:
+    name: Herbolario Navarro
+    aliases: []
+    products: 31
+  continentemodelo:
+    name: Continente Modelo
+    aliases: []
+    products: 30
+  loblaws:
+    name: Loblaws
+    aliases: []
+    products: 30
+  lidll:
+    name: Lidll
+    aliases: []
+    products: 30
+  dollarstore:
+    name: Dollarstore
+    aliases: []
+    products: 30
+  bahadourian:
+    name: Bahadourian
+    aliases: []
+    products: 30
+  hiperdino:
+    name: Hiperdino
+    aliases: []
+    products: 30
+  restaurantsducoeur:
+    name: Restaurants du Coeur
+    aliases: []
+    products: 29
+  kosikcz:
+    name: Kosik.Cz
+    aliases: []
+    products: 29
+  rema:
+    name: Rema
+    aliases: []
+    products: 29
+  organicnaturalshop:
+    name: Organic Natural Shop
+    aliases: []
+    products: 29
+  bionatureetsante:
+    name: Bio Nature Et Santé
+    aliases: []
+    products: 29
+  kaufhof:
+    name: Kaufhof
+    aliases: []
+    products: 29
+  ilviaggiatorgoloso:
+    name: Il viaggiator goloso
+    aliases: []
+    products: 29
+  feneberg:
+    name: Feneberg
+    aliases: []
+    products: 29
+  cooppronto:
+    name: Coop Pronto
+    aliases: []
+    products: 28
+  supercampesino:
+    name: Super Campesino
+    aliases: []
+    products: 28
+  diapar:
+    name: Diapar
+    aliases: []
+    products: 28
+  countrylife:
+    name: Country Life
+    aliases: []
+    products: 28
+  burgerking:
+    name: Burger King
+    aliases: []
+    products: 28
+  segurel:
+    name: Segurel
+    aliases: []
+    products: 28
+  malina:
+    name: Malina
+    aliases: []
+    products: 28
+  azsasu45rueheurtault93300aubervilliers:
+    name: AZ sasu 45 rue Heurtault 93300 Aubervilliers
+    aliases: []
+    products: 27
+  coquelicoop:
+    name: Coqueli’Coop
+    aliases: []
+    products: 27
+  vollcornerbiomarkt:
+    name: Vollcorner Biomarkt
+    aliases: []
+    products: 27
+  mercadolibre:
+    name: Mercado Libre
+    aliases: []
+    products: 27
+  farm:
+    name: Färm
+    aliases: []
+    products: 26
+  magasinusinedesmaitreslaitiersducotentin:
+    name: Magasin usine des Maîtres Laitiers du Cotentin
+    aliases: []
+    products: 26
+  vegaffinity:
+    name: Vegaffinity
+    aliases: []
+    products: 26
+  lefourgon:
+    name: Lefourgon.Com
+    aliases: []
+    products: 26
+  intermarchebelgique:
+    name: INTERMARCHE BELGIQUE
+    aliases: []
+    products: 26
+  todos:
+    name: Todos
+    aliases: []
+    products: 26
+  pasteur:
+    name: Pasteur
+    aliases: []
+    products: 26
+  raimoglacier5963boulevarddereuilly75012paris:
+    name: RAIMO GLACIER - 59/63 boulevard de Reuilly - 75012 PARIS
+    aliases: []
+    products: 26
+  reishunger:
+    name: Reishunger
+    aliases: []
+    products: 26
+  matsmart:
+    name: Matsmart
+    aliases: []
+    products: 26
+  lindt:
+    name: Lindt
+    aliases: []
+    products: 26
+  marceletfils:
+    name: Marcel Et Fils
+    aliases: []
+    products: 26
+  cotenature:
+    name: Côté Nature
+    aliases: []
+    products: 26
+  alphamega:
+    name: Alphamega
+    aliases: []
+    products: 25
+  londondrugs:
+    name: London Drugs
+    aliases: []
+    products: 25
+  supercor:
+    name: Supercor
+    aliases: []
+    products: 25
+  menu:
+    name: Menu
+    aliases: []
+    products: 25
+  aurrera:
+    name: Aurrera
+    aliases: []
+    products: 25
+  selver:
+    name: Selver
+    aliases: []
+    products: 25
+  '365':
+    name: '365'
+    aliases: []
+    products: 25
+  wingyip:
+    name: Wing Yip
+    aliases: []
+    products: 24
+  online:
+    name: Online
+    aliases: []
+    products: 24
+  gurkerl:
+    name: Gurkerl
+    aliases: []
+    products: 24
+  pedidosyamarket:
+    name: Pedidosya Market
+    aliases: []
+    products: 24
+  oliveneksotiskmat:
+    name: Oliven Eksotisk Mat
+    aliases: []
+    products: 24
+  bodybuildingdepot:
+    name: Bodybuilding Depot
+    aliases: []
+    products: 24
+  ametllerorigen:
+    name: Ametller Origen
+    aliases: []
+    products: 24
+  coaliment:
+    name: Coaliment
+    aliases: []
+    products: 24
+  reformhaus:
+    name: Reformhaus
+    aliases: []
+    products: 24
+  casinogeant:
+    name: Casino Géant
+    aliases: []
+    products: 24
+  otera:
+    name: Otera
+    aliases: []
+    products: 23
+  frescalopededindealamilanaise:
+    name: Fr Escalope De Dinde A La Milanaise
+    aliases: []
+    products: 23
+  lecomptoirdemathilde:
+    name: Le Comptoir de Mathilde
+    aliases: []
+    products: 23
+  tescoextra:
+    name: Tesco Extra
+    aliases: []
+    products: 23
+  superbrugsen:
+    name: SuperBrugsen
+    aliases: []
+    products: 23
+  pomona:
+    name: Pomona
+    aliases: []
+    products: 23
+  pairumani:
+    name: Pairumani
+    aliases: []
+    products: 23
+  saveonfoods:
+    name: Save On Foods
+    aliases: []
+    products: 23
+  lesnouveauxrobinson:
+    name: Les Nouveaux Robinson
+    aliases: []
+    products: 22
+  bosco:
+    name: Bosco
+    aliases: []
+    products: 22
+  laperledesdieux:
+    name: La Perle des Dieux
+    aliases: []
+    products: 22
+  sofiaalpaso:
+    name: Sofía al Paso
+    aliases: []
+    products: 22
+  suma:
+    name: Suma
+    aliases: []
+    products: 22
+  tuodi:
+    name: Tuodi
+    aliases: []
+    products: 22
+  italmark:
+    name: Italmark
+    aliases: []
+    products: 22
+  primaprix:
+    name: Primaprix
+    aliases: []
+    products: 22
+  texaco:
+    name: Texaco
+    aliases: []
+    products: 21
+  alza:
+    name: Alza
+    aliases: []
+    products: 21
+  karstadt:
+    name: Karstadt
+    aliases: []
+    products: 21
+  starbucks:
+    name: Starbucks
+    aliases: []
+    products: 21
+  tottus:
+    name: Tottus
+    aliases: []
+    products: 21
+  apolonia:
+    name: Apolónia
+    aliases: []
+    products: 21
+  bigy:
+    name: Big Y
+    aliases: []
+    products: 21
+  cerfdellier:
+    name: Cerf-Dellier
+    aliases: []
+    products: 21
+  santaisabel:
+    name: Santa Isabel
+    aliases: []
+    products: 21
+  zapp:
+    name: Zapp
+    aliases: []
+    products: 21
+  farmfoods:
+    name: Farmfoods
+    aliases: []
+    products: 21
+  hellofresh:
+    name: HelloFresh
+    aliases: []
+    products: 21
+  marjane:
+    name: Marjane
+    aliases: []
+    products: 21
+  laviesaine:
+    name: La vie saine
+    aliases: []
+    products: 20
+  budni:
+    name: Budni
+    aliases: []
+    products: 20
+  delli:
+    name: Delli
+    aliases: []
+    products: 20
+  supermercato:
+    name: Supermercato
+    aliases: []
+    products: 20
+  gemoss:
+    name: Gemoss
+    aliases: []
+    products: 20
+  lerymat:
+    name: Lerøy Mat
+    aliases: []
+    products: 20
+  sorianabodegaaurrera:
+    name: Soriana Bodega Aurrera
+    aliases: []
+    products: 20
+  np:
+    name: NP
+    aliases: []
+    products: 20
+  vea:
+    name: Vea
+    aliases: []
+    products: 20
+  venteprivee:
+    name: Vente Privée
+    aliases: []
+    products: 20
+  aligro:
+    name: Aligro
+    aliases: []
+    products: 20
+  epiceriesfines:
+    name: Epiceries fines
+    aliases: []
+    products: 20
+  terramar:
+    name: Terramar
+    aliases: []
+    products: 20
+  reineckesgetranke:
+    name: Reineckes Getränke
+    aliases: []
+    products: 20
+  mixmarkt:
+    name: Mix Markt
+    aliases: []
+    products: 20

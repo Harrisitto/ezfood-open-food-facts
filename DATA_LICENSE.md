@@ -2,7 +2,7 @@
 
 El código (`*.py`) es MIT (ver `LICENSE`).
 
-Los ficheros `markets.yml`, `brands.yml` y `regions.yml`, y cualquier base de datos o parquet que se genere con estos
+Los ficheros `mappings/markets.yml`, `mappings/brands.yml` y `mappings/regions.yml`, y cualquier base de datos o parquet que se genere con estos
 scripts, derivan de [Open Food Facts](https://openfoodfacts.org) y se publican bajo la
 [Open Database License (ODbL) 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Si los reutilizas o los adaptas,
 debes citar a Open Food Facts, compartir la base derivada bajo la misma licencia y mantenerla abierta.

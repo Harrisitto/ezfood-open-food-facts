@@ -1,0 +1,21 @@
+# Solo configuracion de herramientas: el repo no es un paquete instalable.
+# Tests: uv run --with pytest --with duckdb --with pyyaml pytest
+#
+# [project] existe solo para que uv respete `managed = false`: sin [project], uv trata el directorio como un
+# "virtual workspace", ignora managed y crea .venv/ y uv.lock en la raiz. Con managed = false, `uv run --with ...`
+# no construye ni instala nada: usa un entorno efimero con las dependencias de --with.
+[project]
+name = "open-food-facts-scripts"
+version = "0"
+requires-python = ">=3.10"
+
+[tool.uv]
+managed = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+markers = [
+    "models: tests que cargan modelos reales (solo con OFF_TEST_MODELS=1)",
+]

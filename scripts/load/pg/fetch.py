@@ -17,6 +17,6 @@ def fetch_market_id(cur, name: str) -> int | None:
 
 def fetch_brand_id(cur, key: str) -> int | None:
     """Id de la marca con esa key, o None si no existe."""
-    cur.execute("SELECT id FROM public_recipes.all_brands WHERE key = %s", (key,))
+    cur.execute("SELECT id FROM public_open_food_facts.all_brands WHERE key = %s", (key,))
     row = cur.fetchone()
     return None if row is None else row[0]

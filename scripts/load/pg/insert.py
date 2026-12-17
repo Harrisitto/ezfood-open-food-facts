@@ -4,7 +4,7 @@
 def insert_region(cur, name_json: str, latitude, longitude, span) -> int:
     """Crea una region (name en JSON) y devuelve su id."""
     cur.execute(
-        "INSERT INTO public_recipes.all_regions (name, latitude, longitude, span) VALUES (%s::jsonb, %s, %s, %s) RETURNING id",
+        "INSERT INTO public_recipes.all_regions (name, latitude, longitude, span, origin) VALUES (%s::jsonb, %s, %s, %s, 'off') RETURNING id",
         (name_json, latitude, longitude, span),
     )
     return cur.fetchone()[0]
@@ -12,13 +12,13 @@ def insert_region(cur, name_json: str, latitude, longitude, span) -> int:
 
 def insert_market(cur, name: str) -> int:
     """Crea un supermercado y devuelve su id."""
-    cur.execute("INSERT INTO public_recipes.all_markets (name) VALUES (%s) RETURNING id", (name,))
+    cur.execute("INSERT INTO public_recipes.all_markets (name, origin) VALUES (%s, 'off') RETURNING id", (name,))
     return cur.fetchone()[0]
 
 
 def insert_brand(cur, key: str, name: str) -> int:
     """Crea una marca y devuelve su id."""
-    cur.execute("INSERT INTO public_recipes.all_brands (key, name) VALUES (%s, %s) RETURNING id",
+    cur.execute("INSERT INTO public_open_food_facts.all_brands (key, name, origin) VALUES (%s, %s, 'off') RETURNING id",
                 (key, name))
     return cur.fetchone()[0]
 

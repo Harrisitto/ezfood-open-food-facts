@@ -18,7 +18,7 @@ def insert_market(cur, name: str) -> int:
 
 def insert_brand(cur, key: str, name: str) -> int:
     """Crea una marca y devuelve su id."""
-    cur.execute("INSERT INTO public_recipes.all_brands (key, name) VALUES (%s, %s) RETURNING id",
+    cur.execute("INSERT INTO public_recipes.all_brands_off (key, name) VALUES (%s, %s) RETURNING id",
                 (key, name))
     return cur.fetchone()[0]
 

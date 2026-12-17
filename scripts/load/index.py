@@ -8,7 +8,7 @@
   2. all_markets: crea los de mappings/markets.yml que falten (se buscan por name).
   3. all_market_regions: un supermercado opera en los paises donde tiene >= --min-pair-products productos
      (y siempre en su pais con mas productos). Solo anade; no borra.
-  4. all_brands_off: crea las marcas con brand_key que falten (se buscan por key).
+  4. all_brands: crea las marcas con brand_key que falten (se buscan por key).
   5. products: upsert por barcode (solo toca las filas que cambian, para no mover updated_at en vano), y sus
      product_regions / product_markets: borra las relaciones que sobran e inserta las que faltan.
 

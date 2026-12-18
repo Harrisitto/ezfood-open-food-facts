@@ -10,7 +10,7 @@
 # url = "https://download.pytorch.org/whl/cu126"
 # explicit = true
 # ///
-"""Propone enlaces ingrediente -> productos de Open Food Facts para public_open_food_facts.ingredient_options.
+"""Propone enlaces ingrediente -> productos de Open Food Facts (solo propuesta: ingredient_options ya sale de los escaneos de clientes).
 
 Por defecto NO escribe en la base: solo lee y deja ficheros en --out. Con --write inserta los enlaces "altos"
 (ON CONFLICT DO NOTHING; nunca borra ni modifica nada).
@@ -78,7 +78,7 @@ def main() -> int:
     ap.add_argument("--no-gpu", action="store_true", help="usar solo la CPU (la GPU de 4 GB basta, pero asi no la toca)")
     ap.add_argument("--no-rerank", action="store_true", help="sin reranker: puntuar solo con embeddings + macros")
     ap.add_argument("--out", default=str(ROOT / "match_out"))
-    ap.add_argument("--write", action="store_true", help="inserta en ingredient_options los enlaces de links.csv")
+    ap.add_argument("--write", action="store_true", help="obsoleto: ya no hay tabla donde insertar, falla con un mensaje")
     args = ap.parse_args()
 
     import torch  # import perezoso: solo para elegir el dispositivo

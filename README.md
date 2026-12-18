@@ -148,17 +148,15 @@ grasa estén cada uno entre 0 y 100 g. Por eso sus cifras bajan un poco respecto
 
 ### `scripts/match_ingredients/index.py`
 
-Propone enlaces ingrediente → producto para `public_open_food_facts.ingredient_options`. Es opcional: necesita las
+Propone enlaces ingrediente → producto. Solo sirve como propuesta: `public.ingredient_options` ahora sale de los escaneos de los clientes (`public_recipes.client_ingredient_options`) y `--write` ya no inserta. Es opcional: necesita las
 tablas propias del proyecto original (`public_recipes.all_ingredients`) y modelos de embeddings y reranking
 (multilingual-e5-small y bge-reranker-v2-m3, ~2,7 GB la primera vez; torch se instala desde el índice CUDA 12.6).
-Por defecto solo deja `links.csv`, `review.csv` y `summary.txt` en `--out` (`match_out/`); `--write` inserta los
-enlaces.
+Por defecto solo deja `links.csv`, `review.csv` y `summary.txt` en `--out` (`match_out/`).
 
 ```bash
 uv run scripts/match_ingredients/index.py --ingredient 1 --ingredient 2 --ingredient 60   # prueba con 3 ingredientes
 uv run scripts/match_ingredients/index.py --ingredient "Quinoa" --k 200 --no-gpu           # por nombre, solo CPU
 uv run scripts/match_ingredients/index.py                                                  # todos los ingredientes
-uv run scripts/match_ingredients/index.py --write                                          # además inserta los enlaces
 ```
 
 ## Tests

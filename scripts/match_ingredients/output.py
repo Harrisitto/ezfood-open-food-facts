@@ -1,10 +1,6 @@
-"""Salida: links.csv, review.csv y summary.txt en --out, y con --write los enlaces en ingredient_options."""
+"""Salida: links.csv, review.csv y summary.txt en --out. --write ya no inserta nada."""
 import csv
 from pathlib import Path
-
-import psycopg
-
-from pg import insert_ingredient_options
 
 HEADER = ["ingredient_id", "ingredient", "barcode", "product", "brand", "categories", "score", "reranker", "macro_dist"]
 
@@ -21,7 +17,8 @@ def write_files(out: Path, links, review, summary) -> None:
 
 
 def write_links(db_url: str, links) -> None:
-    """Inserta los enlaces (ingredient_id, barcode) de links.csv en una transaccion (ON CONFLICT DO NOTHING)."""
-    with psycopg.connect(db_url) as conn, conn.cursor() as cur:
-        insert_ingredient_options(cur, [(r[0], r[2]) for r in links])
-    print(f"insertados {len(links)} enlaces en ingredient_options")
+    """Ya no hay donde insertar: ingredient_options es una vista de los escaneos de clientes (client_ingredient_options)."""
+    raise SystemExit(
+        "--write ya no existe: public.ingredient_options se alimenta de los escaneos de los clientes "
+        "(public_recipes.client_ingredient_options). Usa links.csv solo como propuesta."
+    )

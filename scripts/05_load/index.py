@@ -37,8 +37,8 @@ sys.path.append(str(Path(__file__).resolve().parents[2]))  # raiz del repo: comm
 from common import add_mapping_args, create_clean_view, load_regions  # noqa: E402
 from db import fetch_clean_rows, fetch_market_region_pairs, fetch_used_brands, fetch_used_markets
 from pg import (analyze_stg, copy_rows, count_products_not_in_stg, create_stg_markets, create_stg_products, create_stg_regions,
-                delete_products_not_in_stg, delete_stale_product_relations, fetch_brand_id, fetch_market_id,
-                fetch_region_id, insert_brand, insert_market, insert_market_region, insert_product_relations,
+                delete_products_not_in_stg, delete_stale_product_relations, fetch_brand_ids, fetch_market_ids,
+                fetch_region_id, insert_brands, insert_market_regions, insert_markets, insert_product_relations,
                 insert_region, upsert_products)
 
 BATCH = 20_000
@@ -59,6 +59,16 @@ def get_or_create(items: list[tuple], fetch_id) -> tuple[dict, int]:
             ids[key] = create()
             created += 1
     return ids, created
+
+
+def get_or_create_bulk(keys: list[str], fetch_ids, insert_missing) -> tuple[dict, int]:
+    """Como get_or_create, pero con una consulta para buscar y otra para crear (no una por clave: por red son miles de
+    viajes). fetch_ids(keys) y insert_missing(keys) devuelven {clave: id}. Devuelve ({clave: id}, creados)."""
+    ids = fetch_ids(keys) if keys else {}
+    missing = [k for k in keys if k not in ids]
+    if missing:
+        ids.update(insert_missing(missing))
+    return ids, len(missing)
 
 
 def main() -> int:
@@ -82,7 +92,8 @@ def main() -> int:
     used_markets = fetch_used_markets(duck)
     used_brands = fetch_used_brands(duck)
 
-    with psycopg.connect(args.db_url) as conn:
+    print("Conectando a Postgres...", flush=True)
+    with psycopg.connect(args.db_url, connect_timeout=30) as conn:
         cur = conn.cursor()
         # --- regiones, supermercados y marcas: se busca el id y, si falta, se crea
         region_id, created = get_or_create(
@@ -91,21 +102,17 @@ def main() -> int:
             lambda name: fetch_region_id(cur, name))
         print(f"all_regions: {len(region_id)} ({created} creadas)")
 
-        market_id, created = get_or_create(
-            [(k, k, lambda k=k: insert_market(cur, k)) for k in sorted(used_markets)],
-            lambda name: fetch_market_id(cur, name))
+        market_id, created = get_or_create_bulk(
+            sorted(used_markets), lambda ks: fetch_market_ids(cur, ks), lambda ks: insert_markets(cur, ks))
         print(f"all_markets: {len(market_id)} usados ({created} creados)")
 
-        brand_id, created = get_or_create(
-            [(k, k, lambda k=k: insert_brand(cur, k, k)) for k in sorted(used_brands)],
-            lambda key: fetch_brand_id(cur, key))
+        brand_id, created = get_or_create_bulk(
+            sorted(used_brands), lambda ks: fetch_brand_ids(cur, ks), lambda ks: insert_brands(cur, ks))
         print(f"all_brands: {len(brand_id)} usadas ({created} creadas)")
 
         # --- supermercado <-> region
         pairs = fetch_market_region_pairs(duck, args.min_pair_products)
-        inserted = 0
-        for market_key, region_tag in pairs:
-            inserted += insert_market_region(cur, market_id[market_key], region_id[region_tag])
+        inserted = insert_market_regions(cur, [(market_id[m], region_id[t]) for m, t in pairs]) if pairs else 0
         print(f"all_market_regions: {len(pairs)} pares ({inserted} nuevos)")
 
         # --- productos: staging por COPY y un upsert que solo toca lo que cambia

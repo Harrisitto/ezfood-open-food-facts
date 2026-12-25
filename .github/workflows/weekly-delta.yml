@@ -22,10 +22,6 @@ on:
         type: boolean
         default: true
 
-concurrency:
-  group: open-food-facts-sync
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
@@ -127,6 +123,7 @@ jobs:
         # Sin --prune: un delta nunca borra productos. Si el parquet esta vacio, la carga no hace nada.
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PYTHONUNBUFFERED: "1"  # con `| tee` Python guarda la salida y no se ve nada hasta que termina
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
         run: |
           set -euo pipefail

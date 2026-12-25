@@ -1,0 +1,84 @@
+"""Pipeline completo (01_jsongz_to_duckdb -> 02_filter_products -> 03_map_stores -> 04_map_brands -> 05_load, sin la carga)
+ejecutando los index.py como en los workflows, con un delta de juguete."""
+import gzip
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+duckdb = pytest.importorskip("duckdb")
+pytest.importorskip("yaml")
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC_COLUMNS = [c["name"] for c in json.loads((ROOT / "contracts" / "src.json").read_text())["tables"][0]["columns"]]
+
+
+def product(code, name="Galletas", brands="Coop", stores="Carrefour", countries=("en:spain",), kcal=450, **extra):
+    nutrients = {k: {"value": v} for k, v in
+                 {"energy-kcal": kcal, "proteins": 7, "carbohydrates": 70, "fat": 15, "sugars": 20,
+                  "saturated-fat": 5, "fiber": 3, "salt": 1}.items() if kcal is not None}
+    return {"code": code, "product_name": name, "lang": "es", "brands": brands, "stores_tags": [stores] if stores else [],
+            "countries_tags": list(countries), "last_modified_t": 1, "nutrition": {"aggregated_set": {"nutrients": nutrients}},
+            **extra}
+
+
+@pytest.fixture
+def run(tmp_path):
+    """run('01_jsongz_to_duckdb', '--input', ...) -> salida estandar; falla si el script sale con error."""
+    def _run(script, *args):
+        r = subprocess.run([sys.executable, str(ROOT / "scripts" / script / "index.py"), *map(str, args)],
+                           capture_output=True, text=True, cwd=ROOT)
+        assert r.returncode == 0, r.stdout + r.stderr
+        return r.stdout
+    return _run
+
+
+def write_delta(path, products):
+    with gzip.open(path, "wt", encoding="utf-8") as f:
+        f.write("\n".join(json.dumps(p) for p in products) + "\n")
+
+
+def test_pipeline(tmp_path, run):
+    delta = tmp_path / "delta.json.gz"
+    write_delta(delta, [
+        product("1111111111111"),                                                   # todo mapea
+        product("2222222222222", brands="MarcaX", stores="Tienda rara"),            # tienda y marca raras: tambien se cargan
+        product("3333333333333", stores="Intermarche France", brands="Cooperativa"),  # no se agrupa con "intermarche"
+        product("4444444444444", stores="Normal"),                                  
+        product("5555555555555", kcal=None),                                        # sin macros: fuera en el filtro
+        product("6666666666666", countries=("en:atlantis",)),                       # fuera de zona: fuera en el conversor
+        product("77", name="Barcode corto"),                                        # barcode invalido: fuera en el conversor
+        product("8888888888888", brands=None, stores=None),                         # sin tienda ni marca: se carga igual
+    ])
+    regions = ROOT / "mappings" / "regions.yml"
+    p = lambda f: tmp_path / f
+
+    run("01_jsongz_to_duckdb", "--input", delta, "--output", p("src.duckdb"), "--regions", regions)
+    con = duckdb.connect(str(p("src.duckdb")), read_only=True)
+    assert [r[0] for r in con.execute("DESCRIBE src").fetchall()] == SRC_COLUMNS      # cumple el contrato
+    assert con.execute("SELECT count(*) FROM src").fetchone()[0] == 6
+    con.close()
+
+    run("02_filter_products", "--input", p("src.duckdb"), "--output", p("clean.parquet"), "--report", p("f.txt"),
+        "--regions", regions)
+    assert duckdb.sql(f"SELECT count(*) FROM '{p('clean.parquet')}'").fetchall()[0][0] == 5   # sin el de sin macros
+    assert "stores_tags" in [r[0] for r in duckdb.sql(f"DESCRIBE SELECT * FROM '{p('clean.parquet')}'").fetchall()]
+
+    run("03_map_stores", "--input", p("clean.parquet"), "--output", p("stores.parquet"), "--report", p("s.txt"))
+    cols = [r[0] for r in duckdb.sql(f"DESCRIBE SELECT * FROM '{p('stores.parquet')}'").fetchall()]
+    assert "market_keys" in cols and "stores_tags" not in cols and "brand_key" not in cols
+    assert "tienda rara" in p("s.txt").read_text().lower() or "tiendarara" in p("s.txt").read_text()
+
+    run("04_map_brands", "--input", p("stores.parquet"), "--output", p("mapped.parquet"), "--report", p("b.txt"))
+    cols = [r[0] for r in duckdb.sql(f"DESCRIBE SELECT * FROM '{p('mapped.parquet')}'").fetchall()]
+    assert cols[3:5] == ["brand", "brand_key"] and cols[-1] == "market_keys" and len(cols) == 21   # orden que lee 05_load
+    rows = {r[0]: r[1:] for r in duckdb.sql(
+        f"SELECT barcode, brand_key, market_keys FROM '{p('mapped.parquet')}'").fetchall()}
+    assert set(rows) == {"1111111111111", "2222222222222", "3333333333333", "4444444444444", "8888888888888"}
+    assert rows["1111111111111"] == ("coop", ["carrefour"])
+    assert rows["2222222222222"] == ("marcax", ["tiendarara"])   # sin mappings: cada una es su propia clave
+    assert rows["3333333333333"] == ("cooperativa", ["intermarchefrance"])
+    assert rows["4444444444444"] == ("coop", ["normal"])
+    assert rows["8888888888888"] == (None, [])               # opcionales: sin tienda ni marca no se descarta

@@ -16,6 +16,3 @@ managed = false
 pythonpath = ["."]
 testpaths = ["tests"]
 addopts = "-p no:cacheprovider"
-markers = [
-    "models: tests que cargan modelos reales (solo con OFF_TEST_MODELS=1)",
-]

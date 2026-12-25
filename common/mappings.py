@@ -13,12 +13,3 @@ def load_regions(path) -> list[dict]:
     """Lista `regions` de mappings/regions.yml (campos tag, zone, name, lat, lon, span)."""
     return load_yaml(path)["regions"]
 
-
-def load_markets(path) -> dict:
-    """Dict `markets` de mappings/markets.yml: clave normalizada -> entrada."""
-    return load_yaml(path)["markets"]
-
-
-def load_brands(path) -> dict:
-    """Dict `brands` de mappings/brands.yml: clave normalizada -> entrada."""
-    return load_yaml(path)["brands"]

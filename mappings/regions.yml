@@ -1,6 +1,6 @@
 # Paises de la zona de Open Food Facts -> filas de public_recipes.all_regions (una region por pais).
-# build_clean.py solo importa productos con al menos un pais de esta lista (la misma que antes tenia
-# count_products.py en ZONES); load.py crea las regiones que falten (se buscan por name->>'en').
+# filter_products.py solo importa productos con al menos un pais de esta lista (la misma que antes tenia
+# scripts/ en ZONES); load.py crea las regiones que falten (se buscan por name->>'en').
 # tag: etiqueta countries_tags de OFF. zone: solo informativo (informe). lat/lon/span: centro y extension en grados.
 regions:
   # España

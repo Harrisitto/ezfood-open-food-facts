@@ -1,0 +1,138 @@
+name: Weekly delta
+
+# Cada semana repasa todos los deltas diarios que OFF aun conserva (unos 13 dias; aqui los ultimos `days`, 8 por
+# defecto): recupera lo que un daily-delta fallido o perdido hubiera dejado sin cargar. Mismos pasos que daily-delta.yml
+# (convertir, filtrar, mapear tiendas, mapear marcas, cargar), pero con varios ficheros de entrada: el conversor se queda
+# con la ultima version de cada producto. Despues de cada paso se muestra su informe.
+#
+# Secreto del repo: SUPABASE_DB_URL (pooler en modo sesion, IPv4; ver daily-delta.yml).
+
+on:
+  schedule:
+    # UTC, domingos. Despues del daily (08:30) y con el mismo grupo de concurrency: nunca corren a la vez.
+    - cron: "30 10 * * 0"
+  workflow_dispatch:
+    inputs:
+      days:
+        description: "Dias de deltas a repasar (OFF guarda ~13)"
+        type: string
+        default: "8"
+      dry_run:
+        description: "Hacer todo menos escribir en Supabase (la carga se hace y se deshace)"
+        type: boolean
+        default: true
+
+concurrency:
+  group: open-food-facts-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Descargar los deltas de los ultimos dias
+        # index.txt lista los ficheros openfoodfacts_products_<inicio>_<fin>.json.gz (fechas en epoch): se bajan los que
+        # terminan dentro de la ventana.
+        env:
+          DAYS: ${{ inputs.days || '8' }}
+        run: |
+          set -euo pipefail
+          base=https://static.openfoodfacts.org/data/delta
+          mkdir -p "$RUNNER_TEMP/delta"
+          curl -fsS --retry 5 --retry-delay 10 "$base/index.txt" -o "$RUNNER_TEMP/index.txt"
+          cutoff=$(( $(date +%s) - DAYS * 86400 ))
+          awk -F_ -v c="$cutoff" '{ split($4, a, "."); if (a[1] + 0 >= c) print }' "$RUNNER_TEMP/index.txt" | sort -t_ -k4 -n > "$RUNNER_TEMP/selected.txt"
+          echo "Deltas en la ventana de $DAYS dias:"; cat "$RUNNER_TEMP/selected.txt"
+          [ -s "$RUNNER_TEMP/selected.txt" ] || { echo "Ningun delta en la ventana: OFF no ha publicado nada o el indice cambio"; exit 1; }
+          while read -r f; do
+            curl -fsS --retry 5 --retry-delay 10 "$base/$f" -o "$RUNNER_TEMP/delta/$f"
+          done < "$RUNNER_TEMP/selected.txt"
+          ls -lh "$RUNNER_TEMP/delta"
+
+      - name: Descargar el codigo del repo
+        # Los scripts (scripts/) y los mappings viven en el repo: la VM empieza vacia.
+        uses: actions/checkout@v7
+
+      - name: Instalar uv
+        # uv ejecuta los scripts e instala sus dependencias (van en la cabecera "# /// script" de cada index.py).
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Convertir el delta .json.gz en una base de DuckDB (scripts/01_jsongz_to_duckdb/index.py)
+        # Lee los deltas y deja la tabla src: un producto por barcode, sin obsoletos y de un pais de mappings/regions.yml.
+        run: |
+          set -euo pipefail
+          inputs=()
+          for f in "$RUNNER_TEMP"/delta/*.json.gz; do inputs+=(--input "$f"); done
+          uv run scripts/01_jsongz_to_duckdb/index.py \
+            "${inputs[@]}" \
+            --output "$RUNNER_TEMP/src.duckdb"
+          ls -lh "$RUNNER_TEMP/src.duckdb"
+
+      - name: Filtrar con el criterio de calidad (scripts/02_filter_products/index.py)
+        # Se queda con los productos con nombre y macros plausibles (common/quality.py) y limpia sus campos (rules/).
+        # Las tiendas y las marcas van en crudo: se convierten en claves en los dos pasos siguientes.
+        run: |
+          set -euo pipefail
+          uv run scripts/02_filter_products/index.py \
+            --input "$RUNNER_TEMP/src.duckdb" \
+            --output "$RUNNER_TEMP/clean_products.parquet" \
+            --report "$RUNNER_TEMP/filter_report.txt"
+          ls -lh "$RUNNER_TEMP/clean_products.parquet"
+          cat "$RUNNER_TEMP/filter_report.txt"
+          { echo "### Filtrar"; echo '```'; head -40 "$RUNNER_TEMP/filter_report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mapear las tiendas (scripts/03_map_stores/index.py)
+        # Opcional: no descarta productos. Sin tienda, market_keys queda vacio. Cada tienda distinta es su propia clave.
+        run: |
+          set -euo pipefail
+          uv run scripts/03_map_stores/index.py \
+            --input "$RUNNER_TEMP/clean_products.parquet" \
+            --output "$RUNNER_TEMP/stores_products.parquet" \
+            --report "$RUNNER_TEMP/unmapped_stores.txt"
+          ls -lh "$RUNNER_TEMP/stores_products.parquet"
+          head -40 "$RUNNER_TEMP/unmapped_stores.txt"
+          { echo "### Tiendas"; echo '```'; head -40 "$RUNNER_TEMP/unmapped_stores.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mapear las marcas (scripts/04_map_brands/index.py)
+        # Opcional: no descarta productos. Sin marca, brand_key queda nulo. Cada marca distinta es su propia clave.
+        run: |
+          set -euo pipefail
+          uv run scripts/04_map_brands/index.py \
+            --input "$RUNNER_TEMP/stores_products.parquet" \
+            --output "$RUNNER_TEMP/mapped_products.parquet" \
+            --report "$RUNNER_TEMP/unmapped_brands.txt"
+          ls -lh "$RUNNER_TEMP/mapped_products.parquet"
+          head -40 "$RUNNER_TEMP/unmapped_brands.txt"
+          { echo "### Marcas"; echo '```'; head -40 "$RUNNER_TEMP/unmapped_brands.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir los informes como artefacto
+        # Se suben aunque falle un paso posterior: sirven para ver por que.
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-delta-reports
+          path: |
+            ${{ runner.temp }}/filter_report.txt
+            ${{ runner.temp }}/unmapped_stores.txt
+            ${{ runner.temp }}/unmapped_brands.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+      - name: Cargar en Supabase (scripts/05_load/index.py)
+        # Programado: carga de verdad. Manual: dry run (todo y se deshace la transaccion) salvo que se desmarque la casilla.
+        # Sin --prune: un delta nunca borra productos. Si el parquet esta vacio, la carga no hace nada.
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [ "$DRY_RUN" = "true" ]; then flags+=(--dry-run); echo "DRY RUN: no se escribe nada en Supabase"; fi
+          uv run scripts/05_load/index.py \
+            --input "$RUNNER_TEMP/mapped_products.parquet" \
+            "${flags[@]}" | tee "$RUNNER_TEMP/load_report.txt"
+          { echo "### Carga"; echo '```'; cat "$RUNNER_TEMP/load_report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,36 @@
+{
+  "contract": "src",
+  "version": 2,
+  "description": "Base de DuckDB que dejan parquet_to_duckdb y jsongz_to_duckdb y lee filter_products. Una sola tabla con un producto de OFF por fila, aun sin criterio de calidad, sin mapear tiendas ni marcas y sin ids de Postgres. Los dos conversores producen exactamente estas columnas, con estos tipos y en este orden.",
+  "produced_by": ["scripts/01_parquet_to_duckdb/index.py", "scripts/01_jsongz_to_duckdb/index.py"],
+  "consumed_by": ["scripts/02_filter_products/index.py"],
+  "tables": [
+    {
+      "name": "src",
+      "description": "Un producto por barcode (el de last_modified_t mayor), no obsoleto, con barcode de 8 a 14 digitos y de algun pais de mappings/regions.yml.",
+      "primary_key": ["code"],
+      "columns": [
+        {"name": "code", "type": "VARCHAR", "nullable": false, "description": "Barcode, solo digitos, 8 a 14 (texto: puede empezar por cero)."},
+        {"name": "name", "type": "VARCHAR", "nullable": true, "description": "Texto JSON de nombres por idioma, p. ej. {\"es\": \"Leche\", \"en\": \"Milk\"}: los de NAME_LANGS (common/quality.py) que OFF tenga y el principal bajo su idioma si es otro. Puede ser '{}' o NULL si el producto no tiene nombre."},
+        {"name": "language", "type": "VARCHAR", "nullable": true, "description": "Idioma principal del producto segun OFF (codigo de 2 o 3 letras, aunque aqui aun no se valida)."},
+        {"name": "brands", "type": "VARCHAR", "nullable": true, "description": "Marcas tal cual las da OFF (texto libre separado por comas)."},
+        {"name": "quantity", "type": "VARCHAR", "nullable": true, "description": "Cantidad del envase como texto libre (p. ej. '1 l')."},
+        {"name": "serving_size", "type": "VARCHAR", "nullable": true, "description": "Tamano de la racion como texto libre."},
+        {"name": "kcal", "type": "FLOAT", "nullable": true, "unit": "kcal/100 g", "description": "Energia por 100 g (o 100 ml)."},
+        {"name": "protein", "type": "FLOAT", "nullable": true, "unit": "g/100 g", "description": "Proteinas por 100 g."},
+        {"name": "carbs", "type": "FLOAT", "nullable": true, "unit": "g/100 g", "description": "Hidratos de carbono por 100 g."},
+        {"name": "fat", "type": "FLOAT", "nullable": true, "unit": "g/100 g", "description": "Grasa por 100 g."},
+        {"name": "sugars", "type": "FLOAT", "nullable": true, "unit": "g/100 g", "description": "Azucares por 100 g."},
+        {"name": "fat_saturated", "type": "FLOAT", "nullable": true, "unit": "g/100 g", "description": "Grasa saturada por 100 g."},
+        {"name": "fiber", "type": "FLOAT", "nullable": true, "unit": "g/100 g", "description": "Fibra por 100 g."},
+        {"name": "salt", "type": "FLOAT", "nullable": true, "unit": "g/100 g", "description": "Sal por 100 g."},
+        {"name": "nutriscore_grade", "type": "VARCHAR", "nullable": true, "description": "Nutri-Score tal cual (a-e, pero aqui aun puede traer otros valores como 'unknown')."},
+        {"name": "nova_group", "type": "INTEGER", "nullable": true, "description": "Grupo NOVA (1-4), aun sin validar el rango."},
+        {"name": "popularity_key", "type": "BIGINT", "nullable": true, "description": "Clave de popularidad de OFF, sin acotar."},
+        {"name": "stores_tags", "type": "VARCHAR[]", "nullable": true, "description": "Tiendas de OFF tal cual (texto libre); 03_map_stores las normaliza a market_keys."},
+        {"name": "countries_tags", "type": "VARCHAR[]", "nullable": false, "description": "Paises en etiquetas de OFF (en:spain...); siempre incluye alguno de mappings/regions.yml."},
+        {"name": "front", "type": "STRUCT(\"key\" VARCHAR, rev BIGINT)", "nullable": true, "description": "Foto frontal con miniatura de 400 px: key (front_<idioma> o front) y rev de OFF. NULL si no hay."}
+      ]
+    }
+  ]
+}

@@ -13,9 +13,10 @@ def source_sql(files: list[str], zone_tags: list[str]) -> str:
                            clean_sql("json_extract_string(product_name, '$')"))
     name_columns = " ".join(f"product_name_{l}: 'VARCHAR'," for l in NAME_LANGS)
     return f"""
-        SELECT * EXCLUDE (front_key, images),
-               CASE WHEN front_key IS NOT NULL THEN {{'key': front_key,
-                   'rev': try_cast(json_extract_string(images, '$."' || front_key || '".rev') AS BIGINT)}} END AS front
+        SELECT * EXCLUDE (front_image),
+               CASE WHEN json_extract(front_image, '$.sizes."400".h') IS NOT NULL AND json_extract(front_image, '$.rev') IS NOT NULL
+                    THEN {{'key': 'front_' || language,
+                          'rev': try_cast(json_extract_string(front_image, '$.rev') AS BIGINT)}} END AS front
         FROM (
         SELECT code,
                {names} AS name,
@@ -33,14 +34,8 @@ def source_sql(files: list[str], zone_tags: list[str]) -> str:
                try_cast(json_extract_string(popularity_key, '$') AS BIGINT) AS popularity_key,
                stores_tags, countries_tags,
                try_cast(json_extract_string(last_modified_t, '$') AS BIGINT) AS last_modified_t,
-               CASE WHEN lang ~ '^[a-z]{{2,3}}$'
-                         AND try_cast(json_extract_string(images, '$."front_' || lang || '".sizes."400".h') AS INTEGER) IS NOT NULL
-                         AND try_cast(json_extract_string(images, '$."front_' || lang || '".rev') AS BIGINT) IS NOT NULL
-                    THEN 'front_' || lang
-                    WHEN try_cast(json_extract_string(images, '$.front.sizes."400".h') AS INTEGER) IS NOT NULL
-                         AND try_cast(json_extract_string(images, '$.front.rev') AS BIGINT) IS NOT NULL
-                    THEN 'front' END AS front_key,
-               images
+               -- foto frontal en el idioma del producto
+               CASE WHEN lang ~ '^[a-z]{{2,3}}$' THEN json_extract(images, '$.selected.front.' || lang) END AS front_image
         FROM read_json({in_files}, format = 'newline_delimited', compression = 'auto_detect',
                        maximum_object_size = 134217728, ignore_errors = true,
                        columns = {{

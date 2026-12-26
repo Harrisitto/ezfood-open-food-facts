@@ -82,3 +82,29 @@ def test_pipeline(tmp_path, run):
     assert rows["3333333333333"] == ("cooperativa", ["intermarchefrance"])
     assert rows["4444444444444"] == ("coop", ["normal"])
     assert rows["8888888888888"] == (None, [])               # opcionales: sin tienda ni marca no se descarta
+
+
+def test_parquet_to_duckdb_delete_input(tmp_path, run):
+    """El conversor del parquet completo cumple el contrato y, con --delete-input, borra el parquet al terminar."""
+    parquet = tmp_path / "food.parquet"
+    duckdb.sql(f"""
+        COPY (SELECT '1111111111111' AS code,
+                     [{{'lang': 'main', 'text': 'Galletas'}}]::STRUCT(lang VARCHAR, text VARCHAR)[] AS product_name,
+                     'es' AS lang, 'Coop' AS brands, '200 g' AS quantity, '30 g' AS serving_size,
+                     [{{'name': 'energy-kcal', '100g': 450.0}}, {{'name': 'proteins', '100g': 7.0}},
+                      {{'name': 'carbohydrates', '100g': 70.0}}, {{'name': 'fat', '100g': 15.0}}]::STRUCT(name VARCHAR, "100g" DOUBLE)[] AS nutriments,
+                     'c' AS nutriscore_grade, 3 AS nova_group, 10 AS popularity_key,
+                     ['carrefour'] AS stores_tags, ['en:spain'] AS countries_tags, 1 AS last_modified_t,
+                     []::STRUCT(key VARCHAR, rev INTEGER, sizes STRUCT("400" STRUCT(h INTEGER, w INTEGER)))[] AS images,
+                     false AS obsolete) TO '{parquet}' (FORMAT parquet)""")
+    args = ("--input", parquet, "--output", tmp_path / "src.duckdb")
+
+    run("01_parquet_to_duckdb", *args)
+    assert parquet.exists()                                  # sin la opcion no se toca
+
+    out = run("01_parquet_to_duckdb", *args, "--delete-input")
+    assert not parquet.exists() and "Borrado" in out
+    con = duckdb.connect(str(tmp_path / "src.duckdb"), read_only=True)
+    assert [r[0] for r in con.execute("DESCRIBE src").fetchall()] == SRC_COLUMNS
+    assert con.execute("SELECT count(*) FROM src").fetchone()[0] == 1
+    con.close()

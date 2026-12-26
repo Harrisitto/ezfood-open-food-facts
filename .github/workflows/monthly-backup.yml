@@ -1,0 +1,142 @@
+name: Monthly backup
+
+# Cada mes baja la base COMPLETA de Open Food Facts (food.parquet, ~8 GB, Hugging Face) y la carga entera, por si los
+# deltas diarios se hubieran dejado algo. Mismos pasos que daily-delta.yml, con el conversor del parquet completo
+# (scripts/01_parquet_to_duckdb) en vez del de los deltas. Despues de cada paso se muestra su informe.
+#
+# El runner gratis tiene ~14 GB de disco: se libera espacio antes de bajar el parquet y se borra en cuanto esta
+# convertido (--delete-input). Los pasos que muestran `df -h` dejan en el log cuanto disco queda.
+#
+# Secreto del repo: SUPABASE_DB_URL (pooler en modo sesion, IPv4; ver daily-delta.yml).
+# Opcional: HF_TOKEN (sube el limite de descargas de Hugging Face).
+
+on:
+  schedule:
+    # UTC, dia 3 de cada mes. Mismo grupo de concurrency que daily y weekly: nunca corren a la vez.
+    - cron: "15 3 3 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Hacer todo menos escribir en Supabase (la carga se hace y se deshace)"
+        type: boolean
+        default: true
+      prune:
+        description: "Borrar de Supabase los productos que ya no estan en el parquet (--prune). Solo con carga real"
+        type: boolean
+        default: false
+
+concurrency:
+  group: open-food-facts-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  monthly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - name: Disco libre al empezar
+        run: df -h /
+
+      - name: Liberar disco (herramientas del runner que no usamos)
+        # El runner trae .NET, Android, Haskell y CodeQL preinstalados: ~20 GB que aqui no hacen falta.
+        run: |
+          set -euo pipefail
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Descargar el codigo del repo
+        uses: actions/checkout@v7
+
+      - name: Instalar uv
+        uses: astral-sh/setup-uv@v10.4.2
+
+      - name: Descargar food.parquet de Hugging Face (~8 GB)
+        # curl -C - reanuda si se corta; --retry reintenta fallos de red. HF_TOKEN es opcional.
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/off"
+          url=https://huggingface.co/datasets/openfoodfacts/product-database/resolve/main/food.parquet
+          auth=()
+          if [ -n "${HF_TOKEN:-}" ]; then auth=(-H "Authorization: Bearer $HF_TOKEN"); fi
+          curl -fL --retry 5 --retry-delay 15 -C - "${auth[@]}" "$url" -o "$RUNNER_TEMP/off/food.parquet"
+          ls -lh "$RUNNER_TEMP/off/food.parquet"
+          df -h /
+
+      - name: Convertir el parquet en una base de DuckDB y borrarlo (scripts/01_parquet_to_duckdb/index.py)
+        # --delete-input borra food.parquet en cuanto la base esta escrita: libera ~8 GB para los pasos siguientes.
+        run: |
+          set -euo pipefail
+          uv run scripts/01_parquet_to_duckdb/index.py \
+            --input "$RUNNER_TEMP/off/food.parquet" \
+            --output "$RUNNER_TEMP/src.duckdb" \
+            --delete-input
+          ls -lh "$RUNNER_TEMP/src.duckdb"
+          df -h /
+
+      - name: Filtrar con el criterio de calidad (scripts/02_filter_products/index.py)
+        run: |
+          set -euo pipefail
+          uv run scripts/02_filter_products/index.py \
+            --input "$RUNNER_TEMP/src.duckdb" \
+            --output "$RUNNER_TEMP/clean_products.parquet" \
+            --report "$RUNNER_TEMP/filter_report.txt"
+          ls -lh "$RUNNER_TEMP/clean_products.parquet"
+          cat "$RUNNER_TEMP/filter_report.txt"
+          { echo "### Filtrar"; echo '```'; head -40 "$RUNNER_TEMP/filter_report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mapear las tiendas (scripts/03_map_stores/index.py)
+        run: |
+          set -euo pipefail
+          uv run scripts/03_map_stores/index.py \
+            --input "$RUNNER_TEMP/clean_products.parquet" \
+            --output "$RUNNER_TEMP/stores_products.parquet" \
+            --report "$RUNNER_TEMP/unmapped_stores.txt"
+          ls -lh "$RUNNER_TEMP/stores_products.parquet"
+          head -40 "$RUNNER_TEMP/unmapped_stores.txt"
+          { echo "### Tiendas"; echo '```'; head -40 "$RUNNER_TEMP/unmapped_stores.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Mapear las marcas (scripts/04_map_brands/index.py)
+        run: |
+          set -euo pipefail
+          uv run scripts/04_map_brands/index.py \
+            --input "$RUNNER_TEMP/stores_products.parquet" \
+            --output "$RUNNER_TEMP/mapped_products.parquet" \
+            --report "$RUNNER_TEMP/unmapped_brands.txt"
+          ls -lh "$RUNNER_TEMP/mapped_products.parquet"
+          head -40 "$RUNNER_TEMP/unmapped_brands.txt"
+          { echo "### Marcas"; echo '```'; head -40 "$RUNNER_TEMP/unmapped_brands.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Subir los informes como artefacto
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: monthly-backup-reports
+          path: |
+            ${{ runner.temp }}/filter_report.txt
+            ${{ runner.temp }}/unmapped_stores.txt
+            ${{ runner.temp }}/unmapped_brands.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
+      - name: Cargar en Supabase (scripts/05_load/index.py)
+        # Programado: carga de verdad y sin --prune. Manual: dry run salvo que se desmarque la casilla; --prune solo si
+        # se marca `prune` (borra los productos de Supabase que ya no estan en el parquet: mirar antes un dry run).
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PYTHONUNBUFFERED: "1"
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+          PRUNE: ${{ github.event_name == 'workflow_dispatch' && inputs.prune }}
+        run: |
+          set -euo pipefail
+          flags=()
+          if [ "$DRY_RUN" = "true" ]; then flags+=(--dry-run); echo "DRY RUN: no se escribe nada en Supabase"; fi
+          if [ "$PRUNE" = "true" ]; then flags+=(--prune); echo "PRUNE: se borran los productos que ya no estan en el parquet"; fi
+          uv run scripts/05_load/index.py \
+            --input "$RUNNER_TEMP/mapped_products.parquet" \
+            "${flags[@]}" | tee "$RUNNER_TEMP/load_report.txt"
+          { echo "### Carga"; echo '```'; cat "$RUNNER_TEMP/load_report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

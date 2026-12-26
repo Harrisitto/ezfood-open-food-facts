@@ -89,6 +89,8 @@ def main() -> int:
 
     duck = duckdb.connect()
     create_clean_view(duck, args.input)
+    if args.prune and duck.execute("SELECT count(*) FROM clean").fetchone()[0] == 0:
+        raise SystemExit("--prune con un parquet vacio borraria todos los productos de OFF: no se hace nada")
     used_markets = fetch_used_markets(duck)
     used_brands = fetch_used_brands(duck)
 

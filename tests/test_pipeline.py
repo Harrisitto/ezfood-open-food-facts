@@ -1,4 +1,4 @@
-"""Pipeline completo (01_jsongz_to_duckdb -> 02_filter_products -> 03_map_stores -> 04_map_brands -> 05_load, sin la carga)
+"""Pipeline completo (01_jsongz_to_duckdb -> 02_filter_products -> 03_map_stores -> 04_map_brands; 05_diff y 06_load necesitan Postgres)
 ejecutando los index.py como en los workflows, con un delta de juguete."""
 import gzip
 import json
@@ -73,7 +73,7 @@ def test_pipeline(tmp_path, run):
 
     run("04_map_brands", "--input", p("stores.parquet"), "--output", p("mapped.parquet"), "--report", p("b.txt"))
     cols = [r[0] for r in duckdb.sql(f"DESCRIBE SELECT * FROM '{p('mapped.parquet')}'").fetchall()]
-    assert cols[3:5] == ["brand", "brand_key"] and cols[-1] == "market_keys" and len(cols) == 21   # orden que lee 05_load
+    assert cols[3:5] == ["brand", "brand_key"] and cols[-1] == "market_keys" and len(cols) == 21   # orden que lee 06_load
     rows = {r[0]: r[1:] for r in duckdb.sql(
         f"SELECT barcode, brand_key, market_keys FROM '{p('mapped.parquet')}'").fetchall()}
     assert set(rows) == {"1111111111111", "2222222222222", "3333333333333", "4444444444444", "8888888888888"}

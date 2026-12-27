@@ -105,6 +105,21 @@ jobs:
           head -40 "$RUNNER_TEMP/unmapped_brands.txt"
           { echo "### Marcas"; echo '```'; head -40 "$RUNNER_TEMP/unmapped_brands.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Comparar con la base (scripts/05_diff/index.py)
+        # Solo lee de Supabase: deja los productos nuevos o cambiados (y, con --full, los que retirar).
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PYTHONUNBUFFERED: "1"
+        run: |
+          set -euo pipefail
+          uv run scripts/05_diff/index.py \
+            --input "$RUNNER_TEMP/mapped_products.parquet" \
+            --output "$RUNNER_TEMP/changes_products.parquet" \
+            --report "$RUNNER_TEMP/diff_report.txt"
+          ls -lh "$RUNNER_TEMP/changes_products.parquet"
+          cat "$RUNNER_TEMP/diff_report.txt"
+          { echo "### Diff con la base"; echo '```'; cat "$RUNNER_TEMP/diff_report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Subir los informes como artefacto
         # Se suben aunque falle un paso posterior: sirven para ver por que.
         if: always()
@@ -115,12 +130,13 @@ jobs:
             ${{ runner.temp }}/filter_report.txt
             ${{ runner.temp }}/unmapped_stores.txt
             ${{ runner.temp }}/unmapped_brands.txt
+            ${{ runner.temp }}/diff_report.txt
           if-no-files-found: ignore
           retention-days: 14
 
-      - name: Cargar en Supabase (scripts/05_load/index.py)
+      - name: Cargar en Supabase (scripts/06_load/index.py)
         # Programado: carga de verdad. Manual: dry run (todo y se deshace la transaccion) salvo que se desmarque la casilla.
-        # Sin --prune: un delta nunca borra productos. Si el parquet esta vacio, la carga no hace nada.
+        # Sin retirar nada: un delta no trae todo el catalogo. Si 05_diff no encuentra cambios, la carga no hace nada.
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           PYTHONUNBUFFERED: "1"  # con `| tee` Python guarda la salida y no se ve nada hasta que termina
@@ -129,7 +145,7 @@ jobs:
           set -euo pipefail
           flags=()
           if [ "$DRY_RUN" = "true" ]; then flags+=(--dry-run); echo "DRY RUN: no se escribe nada en Supabase"; fi
-          uv run scripts/05_load/index.py \
-            --input "$RUNNER_TEMP/mapped_products.parquet" \
+          uv run scripts/06_load/index.py \
+            --input "$RUNNER_TEMP/changes_products.parquet" \
             "${flags[@]}" | tee "$RUNNER_TEMP/load_report.txt"
           { echo "### Carga"; echo '```'; cat "$RUNNER_TEMP/load_report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

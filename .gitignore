@@ -4,3 +4,4 @@ match_out/
 .env
 .env.*
 .open_food_facts/
+graphify-out/

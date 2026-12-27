@@ -5,7 +5,7 @@
 """Convierte la marca de los productos de Open Food Facts en una clave normalizada.
 
 Lee el parquet que deja scripts/03_map_stores/index.py (--input) y escribe otro (--output) con las mismas filas y una
-columna mas, brand_key, justo despues de brand: es el que lee scripts/05_load/index.py. Solo lee ficheros: no toca la
+columna mas, brand_key, justo despues de brand: es el que lee scripts/05_diff/index.py. Solo lee ficheros: no toca la
 base de datos.
 
 La marca es OPCIONAL: este script nunca descarta un producto; sin marca, brand_key es NULL. No hay mappings: cada marca

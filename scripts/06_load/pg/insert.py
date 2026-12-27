@@ -24,15 +24,25 @@ def insert_brands(cur, keys: list[str]) -> dict[str, int]:
     return dict(cur.fetchall())
 
 
-def insert_market_regions(cur, pairs: list[tuple[int, int]]) -> int:
-    """Anade los pares (supermercado, region) que no existan, en una sola sentencia; devuelve cuantos eran nuevos."""
+def insert_market_regions(cur, market_ids: list[int], min_pair_products: int) -> int:
+    """Anade los pares (supermercado, region) que no existan para esos supermercados; devuelve cuantos eran nuevos.
+    Un supermercado opera donde tiene >= min_pair_products productos y siempre en su pais con mas productos; se cuenta
+    sobre TODOS los productos de la base (product_markets x product_regions), no solo los de esta carga: con 05_diff la
+    carga solo trae lo nuevo o cambiado. Se llama despues de insertar las relaciones de los productos."""
     cur.execute(
-        "INSERT INTO public_recipes.all_market_regions (market_id, region_id) "
-        "SELECT * FROM unnest(%s::int[], %s::int[]) ON CONFLICT DO NOTHING",
-        ([m for m, _ in pairs], [r for _, r in pairs]),
+        """
+        INSERT INTO public_recipes.all_market_regions (market_id, region_id)
+        SELECT market_id, region_id FROM (
+            SELECT pm.market_id, pr.region_id, count(*) AS n, max(count(*)) OVER (PARTITION BY pm.market_id) AS top
+            FROM public_open_food_facts.product_markets pm
+            JOIN public_open_food_facts.product_regions pr USING (barcode)
+            WHERE pm.market_id = ANY(%s) GROUP BY pm.market_id, pr.region_id
+        ) c WHERE n >= %s OR n = top
+        ON CONFLICT DO NOTHING
+        """,
+        (market_ids, min_pair_products),
     )
     return cur.rowcount
-
 
 
 def insert_product_relations(cur, table: str, col: str, stg: str) -> int:

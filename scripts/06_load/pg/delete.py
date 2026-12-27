@@ -12,15 +12,3 @@ def delete_stale_product_relations(cur, table: str, col: str, stg: str) -> int:
                 """
     )
     return cur.rowcount
-
-
-def delete_products_not_in_stg(cur) -> int:
-    """Borra los productos de OFF que no estan en `stg` (--prune); devuelve rowcount. Los anadidos por la app
-    (origin 'ezfood') no se borran: puede que aun no salgan en el volcado de OFF."""
-    cur.execute(
-        """
-        DELETE FROM public_open_food_facts.products p
-        WHERE p.origin = 'off' AND NOT EXISTS (SELECT 1 FROM stg s WHERE s.barcode = p.barcode)
-        """
-    )
-    return cur.rowcount

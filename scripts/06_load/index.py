@@ -2,27 +2,28 @@
 # requires-python = ">=3.10"
 # dependencies = ["duckdb", "pyyaml", "psycopg[binary]>=3.1"]
 # ///
-"""Carga en Postgres el parquet que genera scripts/04_map_brands/index.py. Idempotente: se puede repetir sin duplicar.
+"""Carga en Postgres el parquet que genera scripts/05_diff/index.py (solo los productos nuevos o cambiados; con el de
+scripts/04_map_brands/index.py tambien vale, pero carga todo). Idempotente: se puede repetir sin duplicar.
 
   1. all_regions: crea las de mappings/regions.yml que falten (se buscan por name->>'en').
   2. all_markets: crea las tiendas (market_keys) que falten (se buscan por name = la clave).
-  3. all_market_regions: un supermercado opera en los paises donde tiene >= --min-pair-products productos
-     (y siempre en su pais con mas productos). Solo anade; no borra.
-  4. all_brands: crea las marcas (brand_key) que falten (se buscan por key; name = la clave).
-  5. products: upsert por barcode (solo toca las filas que cambian, para no mover updated_at en vano), y sus
+  3. all_brands: crea las marcas (brand_key) que falten (se buscan por key; name = la clave).
+  4. products: upsert por barcode (solo toca las filas que cambian, para no mover updated_at en vano), y sus
      product_regions / product_markets: borra las relaciones que sobran e inserta las que faltan.
+  5. all_market_regions (al final, con las relaciones ya en la base): un supermercado opera en los paises donde tiene
+     >= --min-pair-products productos de TODO el catalogo (y siempre en su pais con mas productos). Solo anade.
 
-No borra productos: los que dejan de cumplir el criterio se quedan. --prune los borra (solo con cargas COMPLETAS,
-nunca con deltas diarios) y lo que dependa de ellos (client_ingredient_options) se borra en cascada. Nunca borra los
-que anadio la app (origin 'ezfood', off-write-product): si salen en el parquet se sobrescriben con los datos de OFF y
-pasan a origin 'off'; si no salen, se quedan.
+No borra productos. Con --retire (parquet con una columna barcode, el que deja 05_diff con --full) retira los que
+alli salen (status 'retired'); las comidas que los usan los conservan. No retira los que anadio la app (origin
+'ezfood'). Un retirado que vuelve a salir en cualquier carga se publica de nuevo; y si uno de la app sale en el parquet,
+se sobrescribe con los datos de OFF y pasa a origin 'off'. Un parquet vacio es valido (nada que cargar).
 
 Conexion: public_open_food_facts y public_recipes no estan en api.schemas, asi que la API REST (SUPABASE_URL +
 SUPABASE_SERVICE_ROLE_KEY) no llega a ellos: se conecta directo a Postgres con SUPABASE_DB_URL (o --db-url), p. ej.
 postgresql://postgres:postgres@127.0.0.1:54322/postgres en local. Hace falta un rol que escriba en public_recipes
 (service_role no tiene permisos sobre all_regions/all_markets/all_market_regions).
 
-Uso:  uv run scripts/05_load/index.py --input /tmp/mapped.parquet [--dry-run] [--prune]
+Uso:  uv run scripts/06_load/index.py --input /tmp/changes.parquet [--retire /tmp/retired.parquet] [--dry-run]
 """
 import argparse
 import json
@@ -35,11 +36,11 @@ import psycopg
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))  # raiz del repo: common/
 from common import add_mapping_args, create_clean_view, load_regions  # noqa: E402
-from db import fetch_clean_rows, fetch_market_region_pairs, fetch_used_brands, fetch_used_markets
-from pg import (analyze_stg, copy_rows, count_products_not_in_stg, create_stg_markets, create_stg_products, create_stg_regions,
-                delete_products_not_in_stg, delete_stale_product_relations, fetch_brand_ids, fetch_market_ids,
-                fetch_region_id, insert_brands, insert_market_regions, insert_markets, insert_product_relations,
-                insert_region, upsert_products)
+from db import fetch_clean_rows, fetch_used_brands, fetch_used_markets
+from pg import (analyze_stg, copy_rows, create_stg_markets, create_stg_products, create_stg_regions,
+                delete_stale_product_relations, fetch_brand_ids, fetch_market_ids, fetch_region_id, insert_brands,
+                insert_market_regions, insert_markets, insert_product_relations, insert_region, retire_products,
+                upsert_products)
 
 BATCH = 20_000
 COLUMNS = (
@@ -73,30 +74,33 @@ def get_or_create_bulk(keys: list[str], fetch_ids, insert_missing) -> tuple[dict
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--input", required=True, help="parquet de scripts/04_map_brands/index.py")
+    ap.add_argument("--input", required=True, help="parquet de scripts/05_diff/index.py")
+    ap.add_argument("--retire", help="parquet con los barcode a retirar (--retire-output de 05_diff con --full)")
     ap.add_argument("--db-url", default=os.environ.get("SUPABASE_DB_URL"))
     add_mapping_args(ap)
     ap.add_argument("--min-pair-products", type=int, default=5)
-    ap.add_argument("--prune", action="store_true", help="borra los productos que no estan en --input (solo cargas completas)")
     ap.add_argument("--dry-run", action="store_true", help="hace todo y deshace la transaccion")
     args = ap.parse_args()
 
     if not args.db_url:
         raise SystemExit("Falta SUPABASE_DB_URL (o --db-url). Ver la ayuda: la API REST no llega a estos esquemas.")
-    if not Path(args.input).exists():
-        raise SystemExit(f"No existe {args.input}")
+    for f in (args.input, args.retire):
+        if f and not Path(f).exists():
+            raise SystemExit(f"No existe {f}")
     regions = load_regions(args.regions)
 
     duck = duckdb.connect()
     create_clean_view(duck, args.input)
-    if args.prune and duck.execute("SELECT count(*) FROM clean").fetchone()[0] == 0:
-        raise SystemExit("--prune con un parquet vacio borraria todos los productos de OFF: no se hace nada")
     used_markets = fetch_used_markets(duck)
     used_brands = fetch_used_brands(duck)
 
     print("Conectando a Postgres...", flush=True)
     with psycopg.connect(args.db_url, connect_timeout=30) as conn:
         cur = conn.cursor()
+        # Supabase corta cada sentencia a los pocos minutos (statement_timeout) y el upsert de una carga completa tarda
+        # mas (el trigger shared_search_text corre por fila): se sube a 3 h, solo dentro de esta transaccion (SET LOCAL
+        # vale hasta el commit; si se parte la carga en varios commits, hay que repetirlo).
+        cur.execute("SET LOCAL statement_timeout = '3h'")
         # --- regiones, supermercados y marcas: se busca el id y, si falta, se crea
         region_id, created = get_or_create(
             [(r["tag"], r["name"]["en"], lambda r=r: insert_region(
@@ -111,11 +115,6 @@ def main() -> int:
         brand_id, created = get_or_create_bulk(
             sorted(used_brands), lambda ks: fetch_brand_ids(cur, ks), lambda ks: insert_brands(cur, ks))
         print(f"all_brands: {len(brand_id)} usadas ({created} creadas)")
-
-        # --- supermercado <-> region
-        pairs = fetch_market_region_pairs(duck, args.min_pair_products)
-        inserted = insert_market_regions(cur, [(market_id[m], region_id[t]) for m, t in pairs]) if pairs else 0
-        print(f"all_market_regions: {len(pairs)} pares ({inserted} nuevos)")
 
         # --- productos: staging por COPY y un upsert que solo toca lo que cambia
         create_stg_products(cur)
@@ -139,6 +138,9 @@ def main() -> int:
         analyze_stg(cur)  # sin estadisticas el planificador elige mal en los IN / NOT EXISTS contra stg
         upserted = upsert_products(cur, COLUMNS, UPDATE_COLUMNS)
         print(f"products: {loaded} en el parquet, {upserted} insertados o actualizados (el resto, sin cambios)")
+        if args.retire:
+            barcodes = [b for (b,) in duck.execute("SELECT barcode FROM read_parquet(?)", [args.retire]).fetchall()]
+            print(f"products: {retire_products(cur, barcodes) if barcodes else 0} retirados de {len(barcodes)} pedidos")
 
         # Relaciones de cada producto del parquet: se borran las que sobran y se insertan las que faltan
         for table, col, stg in (("product_regions", "region_id", "stg_regions"), ("product_markets", "market_id", "stg_markets")):
@@ -146,10 +148,9 @@ def main() -> int:
             added = insert_product_relations(cur, table, col, stg)
             print(f"{table}: {added} nuevas, {removed} borradas")
 
-        if args.prune:
-            print(f"products: {delete_products_not_in_stg(cur)} borrados (--prune)")
-        else:
-            print(f"products: {count_products_not_in_stg(cur)} en la base que no estan en este parquet (no se borra nada)")
+        # --- supermercado <-> region: con las relaciones ya en la base, sobre todo el catalogo y no solo esta carga
+        inserted = insert_market_regions(cur, sorted({market_id[m] for m in used_markets}), args.min_pair_products)
+        print(f"all_market_regions: {inserted} pares nuevos")
 
         if args.dry_run:
             conn.rollback()

@@ -3,6 +3,7 @@ name: Monthly backup
 # Cada mes baja la base COMPLETA de Open Food Facts (food.parquet, ~8 GB, Hugging Face) y la carga entera, por si los
 # deltas diarios se hubieran dejado algo. Mismos pasos que daily-delta.yml, con el conversor del parquet completo
 # (scripts/01_parquet_to_duckdb) en vez del de los deltas. Despues de cada paso se muestra su informe.
+# Al ser completa, retira los productos que OFF ya no trae (--full).
 #
 # El runner gratis tiene ~14 GB de disco: se libera espacio antes de bajar el parquet y se borra en cuanto esta
 # convertido (--delete-input). Los pasos que muestran `df -h` dejan en el log cuanto disco queda.
@@ -20,10 +21,10 @@ on:
         description: "Hacer todo menos escribir en Supabase (la carga se hace y se deshace)"
         type: boolean
         default: true
-      prune:
-        description: "Borrar de Supabase los productos que ya no estan en el parquet (--prune). Solo con carga real"
-        type: boolean
-        default: false
+      max_retired_pct:
+        description: "Si hay que retirar mas de este % de los productos publicados, la carga se cancela"
+        type: string
+        default: "10"
 
 concurrency:
   group: open-food-facts-sync
@@ -111,6 +112,25 @@ jobs:
           head -40 "$RUNNER_TEMP/unmapped_brands.txt"
           { echo "### Marcas"; echo '```'; head -40 "$RUNNER_TEMP/unmapped_brands.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Comparar con la base (scripts/05_diff/index.py)
+        # Solo lee de Supabase: deja los productos nuevos o cambiados (y, con --full, los que retirar).
+        # Con --full falla sin escribir nada si habria que retirar mas de max_retired_pct (fichero incompleto).
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          PYTHONUNBUFFERED: "1"
+          MAX_RETIRED_PCT: ${{ inputs.max_retired_pct || '10' }}
+        run: |
+          set -euo pipefail
+          uv run scripts/05_diff/index.py \
+            --input "$RUNNER_TEMP/mapped_products.parquet" \
+            --output "$RUNNER_TEMP/changes_products.parquet" \
+            --report "$RUNNER_TEMP/diff_report.txt" \
+            --full --retire-output "$RUNNER_TEMP/retired_products.parquet" \
+            --max-retired-pct "$MAX_RETIRED_PCT"
+          ls -lh "$RUNNER_TEMP/changes_products.parquet"
+          cat "$RUNNER_TEMP/diff_report.txt"
+          { echo "### Diff con la base"; echo '```'; cat "$RUNNER_TEMP/diff_report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Subir los informes como artefacto
         if: always()
         uses: actions/upload-artifact@v4
@@ -120,23 +140,23 @@ jobs:
             ${{ runner.temp }}/filter_report.txt
             ${{ runner.temp }}/unmapped_stores.txt
             ${{ runner.temp }}/unmapped_brands.txt
+            ${{ runner.temp }}/diff_report.txt
           if-no-files-found: ignore
           retention-days: 30
 
-      - name: Cargar en Supabase (scripts/05_load/index.py)
-        # Programado: carga de verdad y sin --prune. Manual: dry run salvo que se desmarque la casilla; --prune solo si
-        # se marca `prune` (borra los productos de Supabase que ya no estan en el parquet: mirar antes un dry run).
+      - name: Cargar en Supabase (scripts/06_load/index.py)
+        # Programado: carga de verdad. Manual: dry run salvo que se desmarque la casilla. Sube lo que dejo 05_diff y retira
+        # los productos que ya no estan en el parquet completo.
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
           PYTHONUNBUFFERED: "1"
           DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
-          PRUNE: ${{ github.event_name == 'workflow_dispatch' && inputs.prune }}
         run: |
           set -euo pipefail
           flags=()
           if [ "$DRY_RUN" = "true" ]; then flags+=(--dry-run); echo "DRY RUN: no se escribe nada en Supabase"; fi
-          if [ "$PRUNE" = "true" ]; then flags+=(--prune); echo "PRUNE: se borran los productos que ya no estan en el parquet"; fi
-          uv run scripts/05_load/index.py \
-            --input "$RUNNER_TEMP/mapped_products.parquet" \
+          uv run scripts/06_load/index.py \
+            --input "$RUNNER_TEMP/changes_products.parquet" \
+            --retire "$RUNNER_TEMP/retired_products.parquet" \
             "${flags[@]}" | tee "$RUNNER_TEMP/load_report.txt"
           { echo "### Carga"; echo '```'; cat "$RUNNER_TEMP/load_report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

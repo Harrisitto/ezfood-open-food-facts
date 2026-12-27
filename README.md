@@ -31,10 +31,15 @@ scripts/
     db/               llamadas a DuckDB (create, fetch, count, export)
     report.py         informe --report (marcas sin mapear)
     rules/            01_brands: normalizar y mapear
-  05_load/            parquet mapeado -> Postgres (idempotente)
+  05_diff/            parquet mapeado + Postgres (solo lectura) -> parquet con lo nuevo o cambiado (y lo que retirar)
+    index.py
+    db/               llamadas a DuckDB (create, count, export)
+    pg/               Postgres de solo lectura: COPY de las tablas a CSV (export)
+    report.py         informe --report (nuevos, cambiados, a retirar)
+  06_load/            parquet de 05_diff -> Postgres (idempotente)
     index.py
     db/               DuckDB: lectura del parquet (create, fetch)
-    pg/               Postgres: staging, upsert, inserciones y borrados (copy, count, create, delete, fetch, insert, upsert)
+    pg/               Postgres: staging, upsert, inserciones, borrados y retiradas (copy, create, delete, fetch, insert, update, upsert)
 contracts/
   src.json            contrato de la base de DuckDB entre los conversores y filter_products
 common/
@@ -67,7 +72,7 @@ tests/                pytest
 ## Uso
 
 Requisitos: [uv](https://docs.astral.sh/uv/) y, para cargar, un Postgres con el esquema que espera
-`scripts/05_load/index.py` (`public_open_food_facts`, `public_recipes`; ver su docstring). Todos los comandos se lanzan
+`scripts/06_load/index.py` (`public_open_food_facts`, `public_recipes`; ver su docstring). Todos los comandos se lanzan
 desde la raíz del repo; `--help` muestra la documentación completa de cada script.
 
 ### Regenerar la base derivada
@@ -82,15 +87,16 @@ uv run scripts/01_parquet_to_duckdb/index.py --input .open_food_facts/food.parqu
 uv run scripts/02_filter_products/index.py --input /tmp/src.duckdb --output /tmp/clean.parquet --report /tmp/report.txt
 uv run scripts/03_map_stores/index.py --input /tmp/clean.parquet --output /tmp/stores.parquet --report /tmp/stores.txt
 uv run scripts/04_map_brands/index.py --input /tmp/stores.parquet --output /tmp/mapped.parquet --report /tmp/brands.txt
-# 3. Carga (prueba antes con --dry-run)
+# 3. Compara con la base y carga solo lo que cambia (prueba antes con --dry-run)
 export SUPABASE_DB_URL="postgresql://USER:PASS@HOST:5432/DB"
-uv run scripts/05_load/index.py --input /tmp/mapped.parquet --dry-run
-uv run scripts/05_load/index.py --input /tmp/mapped.parquet
+uv run scripts/05_diff/index.py --input /tmp/mapped.parquet --output /tmp/changes.parquet --report /tmp/diff.txt
+uv run scripts/06_load/index.py --input /tmp/changes.parquet --dry-run
+uv run scripts/06_load/index.py --input /tmp/changes.parquet
 ```
 
 Los deltas diarios (`https://static.openfoodfacts.org/data/delta/`) se convierten con
 `uv run scripts/01_jsongz_to_duckdb/index.py --input d1.json.gz --input d2.json.gz --output /tmp/src.duckdb` y siguen el
-mismo camino (`02_filter_products`, `03_map_stores`, `04_map_brands`, luego `05_load`). La conexión siempre sale de `SUPABASE_DB_URL`
+mismo camino (`02_filter_products`, `03_map_stores`, `04_map_brands`, `05_diff`, luego `06_load`). La conexión siempre sale de `SUPABASE_DB_URL`
 o `--db-url`: no hay credenciales en el repo.
 
 ### `scripts/01_parquet_to_duckdb/index.py` y `scripts/01_jsongz_to_duckdb/index.py`
@@ -135,22 +141,42 @@ uv run scripts/03_map_stores/index.py --input /tmp/clean.parquet --output /tmp/s
 
 Convierte la marca en una clave normalizada y escribe otro parquet (`--output`) con `brand_key` justo después de `brand`, y
 un informe con las marcas más frecuentes (`--report`). Es opcional: nunca descarta un producto; sin marca, `brand_key` es
-nulo. No hay mapping ni se agrupan marcas parecidas. Su salida es la que lee `05_load`.
+nulo. No hay mapping ni se agrupan marcas parecidas. Su salida es la que lee `05_diff`.
 
 ```bash
 uv run scripts/04_map_brands/index.py --input /tmp/stores.parquet --output /tmp/mapped.parquet --report /tmp/brands.txt
 ```
 
-### `scripts/05_load/index.py`
+### `scripts/05_diff/index.py`
 
-Carga el parquet limpio en Postgres: crea las regiones, supermercados y marcas que falten, las relaciones
-supermercado-región y hace upsert de los productos y sus relaciones. Idempotente.
+Compara el parquet mapeado con lo que ya hay en Postgres y escribe (`--output`) solo los productos **nuevos o cambiados**
+(las mismas 21 columnas). Solo lee de la base: nunca escribe. Cambia un producto si no está, si difiere cualquier columna
+que escribe la carga, si sus regiones o tiendas son otras, o si está retirado o no es de OFF. Se compara por exceso: ante
+la duda, "cambiado" (cuesta filas de más, nunca se pierde un cambio).
 
 ```bash
-uv run scripts/05_load/index.py --input /tmp/mapped.parquet --dry-run   # hace todo y deshace la transacción
-uv run scripts/05_load/index.py --input /tmp/mapped.parquet
-uv run scripts/05_load/index.py --input /tmp/mapped.parquet --prune     # borra lo que no esté: solo con cargas completas
+uv run scripts/05_diff/index.py --input /tmp/mapped.parquet --output /tmp/changes.parquet --report /tmp/diff.txt
+uv run scripts/05_diff/index.py --input /tmp/mapped.parquet --output /tmp/changes.parquet --report /tmp/diff.txt \
+    --full --retire-output /tmp/retired.parquet     # el parquet es el catálogo completo
 ```
+
+Sin `--full` (deltas) solo lee de la base los productos del parquet. Con `--full` baja las tablas enteras y escribe
+en `--retire-output` los barcode de OFF publicados que el parquet ya no trae (menos los de la app y los tocados hace menos
+de `--grace-days`, 7). Si serían más del `--max-retired-pct` (10 %) de los publicados, falla sin escribir nada.
+
+### `scripts/06_load/index.py`
+
+Carga el parquet de `05_diff` en Postgres: crea las regiones, supermercados y marcas que falten, las relaciones
+supermercado-región y hace upsert de los productos y sus relaciones. Idempotente. Un parquet vacío es válido.
+
+```bash
+uv run scripts/06_load/index.py --input /tmp/changes.parquet --dry-run   # hace todo y deshace la transacción
+uv run scripts/06_load/index.py --input /tmp/changes.parquet
+uv run scripts/06_load/index.py --input /tmp/changes.parquet --retire /tmp/retired.parquet   # tras 05_diff --full
+```
+
+Con `--retire` los productos de la lista pasan a `status = 'retired'` (no se borran). Si vuelven a salir en cualquier carga,
+se publican de nuevo.
 
 ## Tests
 
@@ -162,17 +188,15 @@ La configuración de pytest está en `pyproject.toml`.
 
 ## Automatización (GitHub Actions)
 
-El workflow `.github/workflows/open-food-facts-sync.yml` carga los deltas cada día (08:30 UTC) y la base completa el
-día 3 de cada mes (03:15 UTC). Tiene dos jobs:
+Tres workflows en `.github/workflows/`, con los mismos pasos (conversor, `02_filter_products`, `03_map_stores`,
+`04_map_brands`, `05_diff`, `06_load`; tras cada paso se muestra su informe) y el mismo grupo de concurrencia: nunca corren a la vez.
 
-- **`plan`**: decide el modo una sola vez. En los lanzamientos programados lo deduce del cron (día del mes fijo =
-  `monthly`, `*` = `daily`); en los manuales, del input `mode`.
-- **`sync`**: según el modo, descarga `food.parquet` de Hugging Face (`monthly`, liberando antes disco) o los deltas
-  de los últimos `delta_days` días (`daily`, 2 por defecto); ejecuta `02_filter_products`, `03_map_stores` y `04_map_brands`, sube los informes
-  como artefacto (30 días el mensual, 14 el diario) y carga con `scripts/05_load/index.py` (sin `--prune`).
+- **`daily-delta.yml`** (08:30 UTC): el último delta diario de OFF.
+- **`weekly-delta.yml`** (domingo 10:30 UTC): repaso de los deltas de los últimos `days` días (8 por defecto).
+- **`monthly-backup.yml`** (día 3, 03:15 UTC): `food.parquet` completo de Hugging Face (libera disco antes y borra el
+  parquet en cuanto está convertido). `05_diff --full` calcula lo que hay que retirar (`max_retired_pct`).
 
-Mensual y diario nunca corren a la vez (el segundo espera). Los lanzamientos manuales son *dry run* (construyen y
-suben el informe, sin escribir en Supabase) salvo que se desmarque la casilla.
+Los lanzamientos manuales son *dry run* (todo, y la carga se deshace) salvo que se desmarque la casilla.
 
 Secrets del repo (Settings > Secrets and variables > Actions):
 

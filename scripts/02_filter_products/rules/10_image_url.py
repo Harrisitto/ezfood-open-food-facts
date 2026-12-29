@@ -1,8 +1,12 @@
 """Regla 10 - imagen: URL de la miniatura frontal de 400 px en images.openfoodfacts.org.
 
-Solo si el producto tiene foto frontal con su revision (front.key y front.rev); si no, NULL. La ruta parte el barcode
+Se descarta el producto sin foto frontal con su revision (front.key y front.rev). La ruta parte el barcode
 (rellenado a 13 digitos) en carpetas de 3: 8410000000001 -> 841/000/000/0001; los de 8 digitos o menos van tal cual.
 """
+
+
+def where() -> str:
+    return "front.key IS NOT NULL AND front.rev IS NOT NULL"
 
 
 def columns(zone_tags: list[str]) -> list[str]:

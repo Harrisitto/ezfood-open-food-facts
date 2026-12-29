@@ -8,7 +8,8 @@ Lee el parquet que deja scripts/03_map_stores/index.py (--input) y escribe otro 
 columna mas, brand_key, justo despues de brand: es el que lee scripts/05_diff/index.py. Solo lee ficheros: no toca la
 base de datos.
 
-La marca es OPCIONAL: este script nunca descarta un producto; sin marca, brand_key es NULL. No hay mappings: cada marca
+La marca es OBLIGATORIA, pero la exige scripts/02_filter_products (regla 04): este script nunca descarta un producto, y
+si llegara uno sin marca, brand_key seria NULL. No hay mappings: cada marca
 distinta es su propia clave (la misma normalizacion que las tiendas) y no se agrupan marcas parecidas. El informe
 (--report) lista las claves con mas productos. Las reglas estan en rules/ (una por fichero).
 

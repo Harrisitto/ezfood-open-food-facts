@@ -12,5 +12,5 @@ def count_src(conn) -> int:
 
 
 def count_products(conn) -> int:
-    """Productos con nombre y macros completos y plausibles."""
+    """Productos que cumplen todas las reglas."""
     return _scalar(conn, "SELECT count(*) FROM p")

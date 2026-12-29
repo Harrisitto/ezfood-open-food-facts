@@ -7,7 +7,7 @@ from common import n
 def report_lines(input_path: str, total: int, with_brand: int, with_brand_key: int,
                  brands: list[tuple[str, int, str]]) -> tuple[list[str], list[str]]:
     """(resumen, detalle) del informe; el resumen tambien sale por consola. brands: (clave, productos, ejemplo), de mas
-    a menos productos (solo se listan las 500 primeras). La marca es opcional: no se descarta ningun producto."""
+    a menos productos (solo se listan las 500 primeras). Este paso no descarta ningun producto."""
     summary = [
         "Informe de scripts/04_map_brands/index.py",
         f"Entrada: {input_path}",

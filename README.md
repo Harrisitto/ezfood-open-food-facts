@@ -21,12 +21,12 @@ scripts/
     db/               llamadas a DuckDB (create, fetch, count, export)
     report.py         informe --report (embudo y países)
     rules/            una regla por fichero (01_name, 02_macros, ... 11_regions): qué comprueba, con su SQL; db/create.py las junta en una sola consulta
-  03_map_stores/      parquet limpio -> parquet con market_keys (tiendas, opcionales)
+  03_map_stores/      parquet limpio -> parquet con market_keys (tiendas)
     index.py
     db/               llamadas a DuckDB (create, fetch, count, export)
     report.py         informe --report (tiendas sin mapear)
     rules/            01_stores: normalizar y mapear
-  04_map_brands/      parquet con tiendas -> parquet con brand_key (marcas, opcionales)
+  04_map_brands/      parquet con tiendas -> parquet con brand_key (marcas)
     index.py
     db/               llamadas a DuckDB (create, fetch, count, export)
     report.py         informe --report (marcas sin mapear)
@@ -119,7 +119,7 @@ uv run scripts/01_jsongz_to_duckdb/index.py --input d1.json.gz --input d2.json.g
 Aplica el criterio de calidad de `common/quality.py` y limpia los campos (reglas numeradas en
 `scripts/02_filter_products/rules/`) y escribe el parquet limpio (`--output`) y un informe del embudo y los países
 (`--report`). Su entrada (`--input`) es la base de DuckDB de uno de los dos conversores. Solo lee ficheros. Un producto
-solo se descarta por nombre o por macros; `brand` y `stores_tags` salen en crudo.
+solo se descarta por nombre, macros, marca, foto frontal o tienda (al menos una de cada); `brand` y `stores_tags` salen en crudo.
 
 ```bash
 uv run scripts/02_filter_products/index.py --input /tmp/src.duckdb --output /tmp/clean.parquet --report /tmp/report.txt
@@ -130,8 +130,7 @@ uv run scripts/02_filter_products/index.py --input /tmp/src.duckdb --output /tmp
 ### `scripts/03_map_stores/index.py`
 
 Convierte las tiendas del parquet limpio en claves normalizadas y escribe otro parquet (`--output`) con `market_keys` en
-lugar de `stores_tags`, y un informe con las tiendas más frecuentes (`--report`). Es opcional: nunca descarta un producto;
-sin tienda, `market_keys` va vacío. No hay mapping ni se agrupan tiendas parecidas.
+lugar de `stores_tags`, y un informe con las tiendas más frecuentes (`--report`). Nunca descarta un producto (la tienda la exige `02_filter_products`). No hay mapping ni se agrupan tiendas parecidas.
 
 ```bash
 uv run scripts/03_map_stores/index.py --input /tmp/clean.parquet --output /tmp/stores.parquet --report /tmp/stores.txt
@@ -140,8 +139,7 @@ uv run scripts/03_map_stores/index.py --input /tmp/clean.parquet --output /tmp/s
 ### `scripts/04_map_brands/index.py`
 
 Convierte la marca en una clave normalizada y escribe otro parquet (`--output`) con `brand_key` justo después de `brand`, y
-un informe con las marcas más frecuentes (`--report`). Es opcional: nunca descarta un producto; sin marca, `brand_key` es
-nulo. No hay mapping ni se agrupan marcas parecidas. Su salida es la que lee `05_diff`.
+un informe con las marcas más frecuentes (`--report`). Nunca descarta un producto (la marca la exige `02_filter_products`). No hay mapping ni se agrupan marcas parecidas. Su salida es la que lee `05_diff`.
 
 ```bash
 uv run scripts/04_map_brands/index.py --input /tmp/stores.parquet --output /tmp/mapped.parquet --report /tmp/brands.txt

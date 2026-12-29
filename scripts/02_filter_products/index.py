@@ -8,14 +8,15 @@ Lee la base de DuckDB (tabla src) que dejan parquet_to_duckdb (carga mensual) o 
 y escribe un parquet limpio. Solo lee y escribe ficheros: no toca la base de datos. Las reglas estan en rules/ (una por
 fichero, numeradas, con su explicacion):
 
-  - un producto solo se descarta por nombre (01) o macros (02): sin nombre, o sin kcal, proteinas, hidratos y grasa
-    completos y plausibles (kcal 0-900; proteinas, hidratos y grasa entre 0 y 100 y su suma <= 105 g por 100 g);
-  - el resto de reglas (03-11) limpian un campo: si no cumple pasa a NULL y el producto se queda;
+  - un producto solo se descarta por nombre (01), macros (02), marca (04), foto frontal (10) o tienda (12): sin nombre,
+    sin kcal, proteinas, hidratos y grasa completos y plausibles (kcal 0-900; proteinas, hidratos y grasa entre 0 y 100
+    y su suma <= 105 g por 100 g), sin marca, sin foto o sin ninguna tienda;
+  - el resto de reglas (03, 05-09, 11) limpian un campo: si no cumple pasa a NULL y el producto se queda;
   - la tabla src ya trae solo productos no obsoletos, con barcode de 8 a 14 digitos y de un pais de mappings/regions.yml.
 
 Salida (--output), una fila por producto: barcode, name, language, brand, quantity, serving_size, kcal, protein, carbs,
 fat, sugars, fat_saturated, fiber, salt, nutriscore, nova, popularity, image_url (miniatura frontal de
-images.openfoodfacts.org, o null), region_tags (etiquetas OFF, p. ej. en:spain) y stores_tags (tiendas de OFF en crudo).
+images.openfoodfacts.org), region_tags (etiquetas OFF, p. ej. en:spain) y stores_tags (tiendas de OFF en crudo).
 Las tiendas y las marcas NO se mapean aqui: son los pasos siguientes, scripts/03_map_stores/index.py y scripts/04_map_brands/index.py.
 
 Ejemplos (desde la raiz del repo):

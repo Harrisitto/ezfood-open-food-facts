@@ -4,7 +4,7 @@ from pathlib import Path
 
 def export_mapped(conn, out: Path) -> int:
     """Escribe en `out` el parquet de entrada con market_keys en lugar de stores_tags y devuelve las filas. Las tiendas
-    son opcionales: sin tienda, market_keys va vacio."""
+    las exige 02_filter_products; si faltara alguna, market_keys va vacio."""
     sql = """
         COPY (
             SELECT c.* EXCLUDE (stores_tags), coalesce(pm.market_keys, []::VARCHAR[]) AS market_keys

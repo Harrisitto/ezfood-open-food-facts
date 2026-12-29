@@ -7,7 +7,7 @@ from common import n
 def report_lines(input_path: str, total: int, with_store: int, with_market: int,
                  stores: list[tuple[str, int, str]]) -> tuple[list[str], list[str]]:
     """(resumen, detalle) del informe; el resumen tambien sale por consola. stores: (clave, productos, ejemplo), de mas
-    a menos productos (solo se listan las 500 primeras). Las tiendas son opcionales: no se descarta ningun producto."""
+    a menos productos (solo se listan las 500 primeras). Este paso no descarta ningun producto."""
     summary = [
         "Informe de scripts/03_map_stores/index.py",
         f"Entrada: {input_path}",

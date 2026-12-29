@@ -7,7 +7,8 @@
 Lee el parquet que deja scripts/02_filter_products/index.py (--input) y escribe otro (--output) con las mismas filas y una
 columna mas, market_keys (lista de claves, sin repetir); quita stores_tags. Solo lee ficheros: no toca la base de datos.
 
-Las tiendas son OPCIONALES: este script nunca descarta un producto; sin tienda, market_keys queda vacio. No hay
+Las tiendas son OBLIGATORIAS, pero las exige scripts/02_filter_products (regla 12): este script nunca descarta un
+producto, y si llegara uno sin tienda, market_keys quedaria vacio. No hay
 mappings: cada tienda distinta es su propia clave (minusculas, sin tildes, sin https://www., sin .com/.fr, sin espacios,
 guiones ni signos) y no se agrupan tiendas parecidas. El informe (--report) lista las claves con mas productos.
 Las reglas estan en rules/ (una por fichero).

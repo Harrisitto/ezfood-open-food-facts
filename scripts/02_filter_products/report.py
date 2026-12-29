@@ -12,8 +12,8 @@ def report_lines(input_path: str, in_zone: int, kept: int, region_counts) -> tup
         f"Entrada: {input_path}",
         "",
         f"{'Productos no obsoletos, con barcode y de un pais de la zona':<62}{n(in_zone):>12}",
-        f"{'... con nombre y macros completos y plausibles (SE CARGAN)':<62}{n(kept):>12}",
-        f"{'Descartados por nombre o macros':<62}{n(in_zone - kept):>12}",
+        f"{'... con nombre, macros, marca, foto y tienda (SE CARGAN)':<62}{n(kept):>12}",
+        f"{'Descartados por nombre, macros, marca, foto o tienda':<62}{n(in_zone - kept):>12}",
         "",
     ]
     lines = ["Pais de los productos cargados (un producto cuenta en cada pais):"]

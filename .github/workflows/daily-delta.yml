@@ -22,6 +22,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: open-food-facts-sync
+  cancel-in-progress: false
+
 jobs:
   daily:
     runs-on: ubuntu-latest # la maquina virtual: se crea al empezar y se destruye al terminar

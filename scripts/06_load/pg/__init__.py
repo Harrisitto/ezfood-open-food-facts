@@ -1,6 +1,6 @@
 """Llamadas a Postgres de load: funciones agrupadas por verbo; todas reciben `cur` (cursor psycopg) como primer
 argumento."""
-from .analyze import analyze_stg
+from .analyze import analyze_stg, analyze_targets
 from .copy import copy_rows
 from .create import create_stg_markets, create_stg_products, create_stg_regions
 from .delete import delete_stale_product_relations

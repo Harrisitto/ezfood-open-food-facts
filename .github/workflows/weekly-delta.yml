@@ -139,7 +139,7 @@ jobs:
           retention-days: 14
 
       - name: Cargar en Supabase (scripts/06_load/index.py)
-        # Programado: carga de verdad. Manual: dry run (todo y se deshace la transaccion) salvo que se desmarque la casilla.
+        # Programado: carga de verdad. Manual: dry run (catalogo y primera tanda, y se deshace) salvo que se desmarque la casilla.
         # Sin retirar nada: un delta no trae todo el catalogo. Si 05_diff no encuentra cambios, la carga no hace nada.
         env:
           SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}

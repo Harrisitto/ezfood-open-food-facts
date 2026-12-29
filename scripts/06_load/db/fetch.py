@@ -11,6 +11,11 @@ def fetch_used_brands(conn) -> set[str]:
     return {k for (k,) in conn.execute("SELECT DISTINCT brand_key FROM clean WHERE brand_key IS NOT NULL").fetchall()}
 
 
+def count_clean_rows(conn) -> int:
+    """Productos del parquet."""
+    return conn.execute("SELECT count(*) FROM clean").fetchall()[0][0]
+
+
 def fetch_clean_rows(conn):
     """Cursor con todos los productos, ordenados por barcode; se lee por lotes con fetchmany."""
     return conn.execute(

@@ -165,10 +165,12 @@ de `--grace-days`, 7). Si serían más del `--max-retired-pct` (10 %) de los pub
 ### `scripts/06_load/index.py`
 
 Carga el parquet de `05_diff` en Postgres: crea las regiones, supermercados y marcas que falten, las relaciones
-supermercado-región y hace upsert de los productos y sus relaciones. Idempotente. Un parquet vacío es válido.
+supermercado-región y hace upsert de los productos y sus relaciones **por tandas** (`--batch-size`, 20.000 por defecto), cada una
+con su transacción y su commit y con el avance en el log (`tanda 3/17: ...`). Idempotente: si una tanda falla, lo subido se
+queda y la siguiente carga sigue donde lo dejó. Un parquet vacío es válido.
 
 ```bash
-uv run scripts/06_load/index.py --input /tmp/changes.parquet --dry-run   # hace todo y deshace la transacción
+uv run scripts/06_load/index.py --input /tmp/changes.parquet --dry-run   # catálogo + primera tanda, y lo deshace
 uv run scripts/06_load/index.py --input /tmp/changes.parquet
 uv run scripts/06_load/index.py --input /tmp/changes.parquet --retire /tmp/retired.parquet   # tras 05_diff --full
 ```

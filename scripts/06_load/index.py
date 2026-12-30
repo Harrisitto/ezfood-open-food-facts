@@ -41,7 +41,7 @@ import duckdb
 import psycopg
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))  # raiz del repo: common/
-from common import add_mapping_args, create_clean_view, load_regions  # noqa: E402
+from common import add_mapping_args, create_clean_view, load_regions, name_session  # noqa: E402
 from batch import begin, load_batch  # noqa: E402
 from db import count_clean_rows, fetch_clean_rows, fetch_used_brands, fetch_used_markets  # noqa: E402
 from pg import (analyze_targets, fetch_brand_ids, fetch_market_ids, fetch_region_id, insert_brands,  # noqa: E402
@@ -96,6 +96,8 @@ def main() -> int:
     print("Conectando a Postgres...", flush=True)
     with psycopg.connect(args.db_url, connect_timeout=30) as conn:
         cur = conn.cursor()
+        name_session(cur)
+        conn.commit()
         begin(cur)
         # --- regiones, supermercados y marcas: se busca el id y, si falta, se crea
         region_id, created = get_or_create(

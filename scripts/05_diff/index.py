@@ -35,7 +35,7 @@ import duckdb
 import psycopg
 
 sys.path.append(str(Path(__file__).resolve().parents[2]))  # raiz del repo: common/
-from common import add_mapping_args, create_clean_view, load_regions  # noqa: E402
+from common import add_mapping_args, create_clean_view, load_regions, name_session  # noqa: E402
 from db import (count_changes, count_published, count_rows, create_changes, create_db_tables,  # noqa: E402
                 create_macros, create_regions, create_retired, export_changes, export_retired)
 from pg import export_markets, export_products, export_regions  # noqa: E402
@@ -78,6 +78,7 @@ def main() -> int:
     with tempfile.TemporaryDirectory() as tmp, psycopg.connect(args.db_url, connect_timeout=30) as conn:
         conn.read_only = True
         cur = conn.cursor()
+        name_session(cur)
         cur.execute("SET LOCAL statement_timeout = '30min'")
         barcodes = None if args.full else [b for (b,) in duck.execute("SELECT barcode FROM clean").fetchall()]
         csvs = {"products": Path(tmp) / "products.csv", "regions": Path(tmp) / "regions.csv",

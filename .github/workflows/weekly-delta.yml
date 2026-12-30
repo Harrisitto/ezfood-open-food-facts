@@ -153,3 +153,12 @@ jobs:
             --input "$RUNNER_TEMP/changes_products.parquet" \
             "${flags[@]}" | tee "$RUNNER_TEMP/load_report.txt"
           { echo "### Carga"; echo '```'; cat "$RUNNER_TEMP/load_report.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Terminar las sesiones de esta ejecucion en Supabase
+        # Cancelar un run en GitHub no cancela lo que ya ejecuta Postgres: la sesion de la carga seguiria trabajando y
+        # bloquearia la siguiente. Las sesiones llevan application_name = ezfood-off-<id del run> (common/pg.py).
+        if: cancelled()
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -c "select pid, pg_terminate_backend(pid) as terminada from pg_stat_activity where application_name = 'ezfood-off-${GITHUB_RUN_ID}' and pid <> pg_backend_pid()"

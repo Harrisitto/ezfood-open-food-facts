@@ -3,6 +3,7 @@ from .args import add_mapping_args
 from .duck import create_clean_view
 from .format import n
 from .mappings import load_regions, load_yaml
+from .pg import name_session
 from .paths import MAPPINGS, REGIONS_YML, ROOT
 from .rules import load_rules
 from .sql import clean_sql, key_sql, names_json_sql, nutrient_sql
